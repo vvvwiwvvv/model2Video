@@ -120,22 +120,34 @@ int main() {
   auto size = window.getSize();
   float aspect = static_cast<float>(size.x) / static_cast<float>(size.y);
 
-  auto axis = glm::vec3(0.5f, 1.0f, 0.0f);
-  float speed = 1;
+  auto axis = glm::vec3(0.5f, 0.7f, 0.3f);
+  float speed = 2;
   auto location = glm::vec3(0.0f, 0.0f, 3.0f);
   auto fov = 45.0f;
+  auto lightdir = glm::vec3(0.5, 1.0, 0.8);
+  auto basecol = glm::vec3(0.2, 0.6, 1.0);
   std::string name;
 
-  // std::cout << "Enter model name (eg: rock.fbx): \n";
-  // std::cin >> name;
-  // std::cout << "Enter Sping speed (eg: 1.0): \n";
-  // std::cin >> speed;
-  // std::cout << "Enter fov (eg: 45): \n";
-  // std::cin >> fov;
-  // std::cout << "Enter axis offset (eg: 0.0 1.0 0.0): \n";
-  // std::cin >> axis.x >> axis.y >> axis.z;
-  // std::cout << "Enter view offset (eg: 0.0 0.0 3.0): \n";
-  // std::cin >> location.x >> location.y >> location.z;
+  std::cout << "Enter model name (eg: rock.fbx): \n";
+  std::cin >> name;
+  std::cout << "Enter Sping speed (eg: 1.0): \n";
+  std::cin >> speed;
+  std::cout << "Enter fov (eg: 45): \n";
+  std::cin >> fov;
+  std::cout << "Enter axis offset (eg: 0.0 1.0 0.0): \n";
+  std::cin >> axis.x >> axis.y >> axis.z;
+  std::cout << "Enter view offset (eg: 0.0 0.0 3.0): \n";
+  std::cin >> location.x >> location.y >> location.z;
+  std::cout << "Enter base colour  (eg: 0.2 0.6 1.0): \n";
+  std::cin >> basecol.x >> basecol.y >> basecol.z;
+  std::cout << "Enter light direction (eg: 0.5 1.0 0.8): \n";
+  std::cin >> lightdir.x >> lightdir.y >> lightdir.z;
+
+  glUseProgram(program);
+  glUniform3f(glGetUniformLocation(program, "basecol"), basecol.x, basecol.y,
+              basecol.z);
+  glUniform3f(glGetUniformLocation(program, "lightdir"), lightdir.x, lightdir.y,
+              lightdir.z);
 
   GLuint modelLoc = glGetUniformLocation(program, "model");
   GLuint mvpLoc = glGetUniformLocation(program, "mvp");
