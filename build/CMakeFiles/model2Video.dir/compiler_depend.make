@@ -132,6 +132,36 @@ CMakeFiles/model2Video.dir/src/main.cpp.o: /home/phoenix/Documents/Code/c++/mode
   /usr/include/asm/posix_types_64.h \
   /usr/include/asm/types.h \
   /usr/include/assert.h \
+  /usr/include/assimp/Compiler/poppack1.h \
+  /usr/include/assimp/Compiler/pushpack1.h \
+  /usr/include/assimp/Importer.hpp \
+  /usr/include/assimp/MathFunctions.h \
+  /usr/include/assimp/aabb.h \
+  /usr/include/assimp/anim.h \
+  /usr/include/assimp/camera.h \
+  /usr/include/assimp/color4.h \
+  /usr/include/assimp/color4.inl \
+  /usr/include/assimp/config.h \
+  /usr/include/assimp/defs.h \
+  /usr/include/assimp/light.h \
+  /usr/include/assimp/material.h \
+  /usr/include/assimp/material.inl \
+  /usr/include/assimp/matrix3x3.h \
+  /usr/include/assimp/matrix3x3.inl \
+  /usr/include/assimp/matrix4x4.h \
+  /usr/include/assimp/matrix4x4.inl \
+  /usr/include/assimp/mesh.h \
+  /usr/include/assimp/metadata.h \
+  /usr/include/assimp/postprocess.h \
+  /usr/include/assimp/quaternion.h \
+  /usr/include/assimp/quaternion.inl \
+  /usr/include/assimp/scene.h \
+  /usr/include/assimp/texture.h \
+  /usr/include/assimp/types.h \
+  /usr/include/assimp/vector2.h \
+  /usr/include/assimp/vector2.inl \
+  /usr/include/assimp/vector3.h \
+  /usr/include/assimp/vector3.inl \
   /usr/include/bits/atomic_wide_counter.h \
   /usr/include/bits/byteswap.h \
   /usr/include/bits/cpu-set.h \
@@ -208,6 +238,7 @@ CMakeFiles/model2Video.dir/src/main.cpp.o: /home/phoenix/Documents/Code/c++/mode
   /usr/include/bits/wctype-wchar.h \
   /usr/include/bits/wordsize.h \
   /usr/include/bits/xopen_lim.h \
+  /usr/include/c++/16/algorithm \
   /usr/include/c++/16/array \
   /usr/include/c++/16/backward/auto_ptr.h \
   /usr/include/c++/16/backward/binders.h \
@@ -283,6 +314,7 @@ CMakeFiles/model2Video.dir/src/main.cpp.o: /home/phoenix/Documents/Code/c++/mode
   /usr/include/c++/16/bits/ptr_traits.h \
   /usr/include/c++/16/bits/quoted_string.h \
   /usr/include/c++/16/bits/range_access.h \
+  /usr/include/c++/16/bits/ranges_algo.h \
   /usr/include/c++/16/bits/ranges_algobase.h \
   /usr/include/c++/16/bits/ranges_base.h \
   /usr/include/c++/16/bits/ranges_cmp.h \
@@ -325,6 +357,7 @@ CMakeFiles/model2Video.dir/src/main.cpp.o: /home/phoenix/Documents/Code/c++/mode
   /usr/include/c++/16/bits/uniform_int_dist.h \
   /usr/include/c++/16/bits/unique_ptr.h \
   /usr/include/c++/16/bits/unordered_map.h \
+  /usr/include/c++/16/bits/unordered_set.h \
   /usr/include/c++/16/bits/uses_allocator.h \
   /usr/include/c++/16/bits/uses_allocator_args.h \
   /usr/include/c++/16/bits/utility.h \
@@ -379,6 +412,7 @@ CMakeFiles/model2Video.dir/src/main.cpp.o: /home/phoenix/Documents/Code/c++/mode
   /usr/include/c++/16/optional \
   /usr/include/c++/16/ostream \
   /usr/include/c++/16/pstl/execution_defs.h \
+  /usr/include/c++/16/pstl/glue_algorithm_defs.h \
   /usr/include/c++/16/pstl/glue_memory_defs.h \
   /usr/include/c++/16/pstl/pstl_config.h \
   /usr/include/c++/16/ratio \
@@ -405,6 +439,7 @@ CMakeFiles/model2Video.dir/src/main.cpp.o: /home/phoenix/Documents/Code/c++/mode
   /usr/include/c++/16/type_traits \
   /usr/include/c++/16/typeinfo \
   /usr/include/c++/16/unordered_map \
+  /usr/include/c++/16/unordered_set \
   /usr/include/c++/16/utility \
   /usr/include/c++/16/variant \
   /usr/include/c++/16/vector \
@@ -650,6 +685,7 @@ model2Video: /usr/lib/Scrt1.o \
   /usr/lib/libc.so \
   /usr/lib/libgcc_s.so.1 \
   /usr/lib/libm.so \
+  /usr/lib/librt.a \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/libatomic.so \
@@ -670,6 +706,7 @@ model2Video: /usr/lib/Scrt1.o \
   /usr/lib/libXi.so.6 \
   /usr/lib/libXrandr.so.2 \
   /usr/lib/libXrender.so.1 \
+  /usr/lib/libassimp.so.6.0.6 \
   /usr/lib/libc.so.6 \
   /usr/lib/libc_nonshared.a \
   /usr/lib/libm.so.6 \
@@ -678,6 +715,7 @@ model2Video: /usr/lib/Scrt1.o \
   /usr/lib/libsfml-window.so.3.1.0 \
   /usr/lib/libudev.so.1 \
   /usr/lib/libxcb.so.1 \
+  /usr/lib/libz.so \
   /usr/lib32/libGLdispatch.so.0 \
   /usr/lib32/libX11.so.6 \
   /usr/lib32/libXau.so.6 \
@@ -704,9 +742,13 @@ CMakeFiles/model2Video.dir/src/glad.c.o:
 
 /usr/lib32/libGLdispatch.so.0:
 
+/usr/lib/libz.so:
+
 /usr/lib/libxcb.so.1:
 
 /usr/lib/libm.so.6:
+
+/usr/lib/libassimp.so.6.0.6:
 
 /usr/lib/libXrender.so.1:
 
@@ -722,13 +764,9 @@ CMakeFiles/model2Video.dir/src/glad.c.o:
 
 /usr/lib/libX11.so.6:
 
-/usr/lib/libOpenGL.so:
-
 /usr/lib/libGLdispatch.so.0:
 
 /usr/lib/libGLX.so:
-
-/usr/lib/gcc/x86_64-pc-linux-gnu/16/libgcc_s.so:
 
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/libgcc.a:
 
@@ -739,6 +777,10 @@ CMakeFiles/model2Video.dir/src/glad.c.o:
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/libatomic.so:
 
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o:
+
+/usr/lib/gcc/x86_64-pc-linux-gnu/16/libgcc_s.so:
+
+/usr/lib/librt.a:
 
 /usr/lib/libm.so:
 
@@ -751,8 +793,6 @@ CMakeFiles/model2Video.dir/src/glad.c.o:
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/limits.h:
 
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/float.h:
-
-/usr/include/wctype.h:
 
 /usr/include/wchar.h:
 
@@ -788,69 +828,61 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/glm/mat2x3.hpp:
 
-/usr/include/linux/errno.h:
+/usr/include/glm/mat2x2.hpp:
 
-/usr/include/c++/16/bits/stl_iterator.h:
+/usr/include/glm/gtc/vec1.hpp:
 
-/usr/include/SFML/System/Time.hpp:
+/usr/include/glm/gtc/type_ptr.hpp:
 
-/usr/include/c++/16/bits/stl_function.h:
+/usr/include/glm/gtc/quaternion.inl:
 
-/usr/include/asm-generic/bitsperlong.h:
+/usr/include/glm/gtc/matrix_transform.inl:
 
-/usr/lib/libc.so:
+/usr/include/glm/gtc/epsilon.hpp:
 
-/usr/include/glm/mat2x4.hpp:
+/usr/include/glm/gtc/constants.hpp:
 
-/usr/include/asm-generic/types.h:
+/usr/include/glm/fwd.hpp:
 
-/usr/include/c++/16/debug/debug.h:
+/usr/include/glm/ext/vector_uint3.hpp:
 
-/usr/include/c++/16/bits/stl_algobase.h:
+/usr/include/glm/ext/vector_uint2.hpp:
 
-/usr/include/c++/16/bits/stl_iterator_base_funcs.h:
+/usr/lib/libsfml-system.so.3.1.0:
 
-/usr/include/c++/16/bits/stl_algo.h:
+/usr/include/glm/ext/vector_uint1.hpp:
 
-/usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o:
+/usr/include/glm/ext/vector_relational.hpp:
 
-/usr/include/glm/ext/matrix_double3x2.hpp:
+/usr/include/glm/ext/vector_int4_sized.hpp:
 
-/usr/include/glm/ext/matrix_double4x3.hpp:
+/usr/include/glm/ext/vector_int3.hpp:
 
-/usr/include/c++/16/bits/shared_ptr_base.h:
+/usr/include/glm/ext/vector_int1_sized.hpp:
 
-/usr/include/glm/mat4x3.hpp:
-
-/home/phoenix/Documents/Code/c++/model2Video/src/glad.c:
-
-/usr/include/bits/stdint-least.h:
-
-/usr/include/c++/16/bits/ranges_algobase.h:
-
-/usr/include/sys/types.h:
-
-/usr/include/c++/16/bits/postypes.h:
+/usr/include/glm/ext/vector_int1.hpp:
 
 /usr/include/c++/16/bits/new_allocator.h:
 
 /usr/include/glm/detail/type_mat3x3.inl:
 
-/usr/include/c++/16/ext/numeric_traits.h:
+/usr/lib/gcc/x86_64-pc-linux-gnu/16/include/syslimits.h:
 
-/usr/include/glm/ext/vector_uint4_sized.hpp:
+/usr/include/glm/ext/vector_int2.hpp:
 
-/usr/include/c++/16/bits/predefined_ops.h:
+/usr/include/c++/16/bits/ostream.h:
 
 /usr/include/c++/16/bits/locale_facets_nonio.h:
-
-/usr/include/c++/16/bits/locale_facets.tcc:
 
 /usr/include/c++/16/bits/new_throw.h:
 
 /usr/include/glm/ext/quaternion_double_precision.hpp:
 
 /usr/include/c++/16/bits/locale_classes.h:
+
+/usr/include/glm/ext/vector_int3_sized.hpp:
+
+/usr/include/c++/16/bits/ranges_util.h:
 
 /usr/include/c++/16/concepts:
 
@@ -865,8 +897,6 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 /usr/include/c++/16/bits/max_size_type.h:
 
 /usr/include/c++/16/bits/intcmp.h:
-
-/usr/include/bits/mathcalls-narrow.h:
 
 /usr/include/c++/16/bits/hashtable_policy.h:
 
@@ -884,12 +914,6 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/c++/16/bits/cpp_type_traits.h:
 
-/usr/include/c++/16/bits/std_function.h:
-
-/usr/include/c++/16/bits/fs_dir.h:
-
-/usr/include/stdint.h:
-
 /usr/include/c++/16/bits/concept_check.h:
 
 /usr/include/c++/16/bits/chrono.h:
@@ -900,35 +924,21 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/bits/types/__fpos_t.h:
 
-/usr/lib/libXau.so.6:
-
-/usr/include/c++/16/bits/nested_exception.h:
-
-/usr/include/c++/16/bits/fs_path.h:
-
-/usr/include/c++/16/backward/binders.h:
-
-/usr/include/c++/16/bits/binders.h:
-
 /usr/include/glm/detail/type_half.inl:
 
 /usr/include/c++/16/bits/fs_fwd.h:
 
+/usr/include/assimp/vector2.inl:
+
 /usr/lib32/libXext.so.6:
 
 /usr/include/c++/16/cstdint:
-
-/usr/include/c++/16/bits/basic_ios.h:
 
 /usr/include/c++/16/bits/allocated_ptr.h:
 
 /usr/include/c++/16/bits/alloc_traits.h:
 
 /usr/include/c++/16/bits/locale_facets_nonio.tcc:
-
-/usr/include/c++/16/bits/refwrap.h:
-
-/usr/include/c++/16/x86_64-pc-linux-gnu/bits/gthr-default.h:
 
 /usr/include/glm/detail/compute_vector_relational.hpp:
 
@@ -950,21 +960,21 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/c++/16/bit:
 
-/usr/include/c++/16/bits/exception.h:
+/usr/include/glm/geometric.hpp:
 
-/usr/include/c++/16/bits/chrono_io.h:
-
-/usr/include/c++/16/bits/exception_ptr.h:
+/usr/include/c++/16/array:
 
 /usr/include/SFML/Window/Touch.hpp:
 
+/usr/include/glm/gtc/matrix_transform.hpp:
+
+/usr/include/c++/16/x86_64-pc-linux-gnu/bits/atomic_word.h:
+
 /usr/include/glm/detail/func_geometric.inl:
 
-/usr/include/c++/16/bits/ranges_base.h:
+/usr/include/c++/16/algorithm:
 
-/usr/include/bits/xopen_lim.h:
-
-/usr/include/c++/16/bits/stl_construct.h:
+/usr/include/c++/16/bits/fs_path.h:
 
 /usr/include/bits/types/wint_t.h:
 
@@ -980,6 +990,10 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/bits/types/mbstate_t.h:
 
+/usr/include/glm/gtc/epsilon.inl:
+
+/usr/include/bits/types/error_t.h:
+
 /usr/lib/libXi.so.6:
 
 /usr/include/c++/16/tr1/poly_hermite.tcc:
@@ -989,10 +1003,6 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 /usr/include/SFML/System/Utf.inl:
 
 /usr/include/c++/16/bits/memoryfwd.h:
-
-/usr/include/glm/ext/quaternion_float_precision.hpp:
-
-/usr/include/glm/detail/type_vec4.inl:
 
 /usr/include/features.h:
 
@@ -1004,7 +1014,15 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/glm/ext/matrix_float2x3_precision.hpp:
 
+/usr/include/bits/mathcalls-narrow.h:
+
+/usr/include/c++/16/x86_64-pc-linux-gnu/bits/gthr-default.h:
+
+/usr/include/c++/16/bits/refwrap.h:
+
 /usr/include/bits/locale.h:
+
+/usr/include/assimp/vector3.inl:
 
 /usr/include/glm/detail/type_mat3x4.inl:
 
@@ -1018,6 +1036,10 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/bits/libm-simd-decl-stubs.h:
 
+/usr/include/glm/ext/vector_int2_sized.hpp:
+
+/usr/include/c++/16/bits/algorithmfwd.h:
+
 /usr/include/c++/16/tr1/bessel_function.tcc:
 
 /usr/include/c++/16/bits/ios_base.h:
@@ -1026,25 +1048,57 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/bits/iscanonical.h:
 
-/usr/lib/libc.so.6:
-
-/usr/include/c++/16/bits/stl_raw_storage_iter.h:
-
-/usr/include/bits/fp-fast.h:
-
 /usr/include/bits/timex.h:
 
-/usr/include/glm/ext/vector_double3.hpp:
+/usr/include/assimp/vector2.h:
 
-/usr/include/c++/16/cstdlib:
+/usr/include/c++/16/bits/binders.h:
+
+/usr/lib/libXau.so.6:
+
+/usr/include/c++/16/bits/nested_exception.h:
+
+/usr/include/assimp/scene.h:
+
+/usr/lib/libsfml-window.so.3.1.0:
+
+/usr/include/SFML/System/Time.inl:
+
+/usr/include/assimp/quaternion.inl:
+
+/usr/lib/libOpenGL.so:
+
+/usr/include/assimp/quaternion.h:
+
+/usr/include/bits/xopen_lim.h:
+
+/usr/include/c++/16/bits/stl_construct.h:
+
+/usr/include/assimp/metadata.h:
+
+/usr/include/c++/16/bits/locale_facets.tcc:
+
+/usr/include/assimp/config.h:
+
+/usr/include/bits/types/__locale_t.h:
+
+/usr/include/wctype.h:
+
+/usr/include/assimp/camera.h:
+
+/usr/include/assimp/aabb.h:
+
+/usr/include/SFML/Window/Event.hpp:
+
+/usr/include/SFML/System/String.inl:
 
 /usr/include/SFML/Window/Clipboard.hpp:
 
-/usr/include/c++/16/bits/specfun.h:
+/usr/include/glm/ext/vector_float4_precision.hpp:
 
-/usr/include/bits/mathcalls-helper-functions.h:
+/usr/include/dlfcn.h:
 
-/usr/include/glm/detail/type_mat4x3.inl:
+/usr/include/assimp/mesh.h:
 
 /usr/include/bits/types/cookie_io_functions_t.h:
 
@@ -1054,17 +1108,7 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/asm/errno.h:
 
-/usr/include/c++/16/optional:
-
-/usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stddef.h:
-
 /usr/include/SFML/Window/WindowHandle.hpp:
-
-/usr/include/c++/16/bits/ostream_insert.h:
-
-/usr/include/c++/16/bits/stl_bvector.h:
-
-/usr/include/c++/16/bits/functional_hash.h:
 
 /usr/include/stdio.h:
 
@@ -1074,7 +1118,15 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/SFML/Config.hpp:
 
-/usr/include/c++/16/bits/shared_ptr_atomic.h:
+/usr/include/assimp/postprocess.h:
+
+/usr/include/pthread.h:
+
+/usr/include/glm/matrix.hpp:
+
+/usr/include/glm/glm.hpp:
+
+/usr/include/c++/16/bits/localefwd.h:
 
 /usr/include/c++/16/unordered_map:
 
@@ -1096,9 +1148,15 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/bits/types/locale_t.h:
 
+/usr/include/c++/16/backward/binders.h:
+
+/usr/include/assimp/vector3.h:
+
 /usr/include/bits/uintn-identity.h:
 
 /usr/include/glm/ext/vector_double2_precision.hpp:
+
+/usr/include/assimp/Importer.hpp:
 
 /usr/include/bits/atomic_wide_counter.h:
 
@@ -1114,19 +1172,27 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/glm/ext/matrix_double2x2_precision.hpp:
 
-/usr/include/bits/types/__locale_t.h:
-
 /usr/include/SFML/Window/Mouse.hpp:
 
 /usr/include/bits/mathcalls.h:
 
 /usr/include/bits/types/clock_t.h:
 
+/usr/include/assimp/color4.inl:
+
 /usr/include/bits/floatn.h:
 
 /usr/include/c++/16/bits/vector.tcc:
 
-/usr/include/c++/16/bits/stdexcept_throw.h:
+/usr/include/c++/16/bits/fs_dir.h:
+
+/usr/include/stdint.h:
+
+/usr/include/c++/16/bits/chrono_io.h:
+
+/usr/include/c++/16/bits/exception.h:
+
+/usr/include/c++/16/bits/std_function.h:
 
 /usr/include/glm/ext/vector_uint4.hpp:
 
@@ -1146,9 +1212,9 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/SFML/Window/Vulkan.hpp:
 
-/usr/include/glm/ext/vector_float2_precision.hpp:
+/usr/include/assimp/matrix3x3.inl:
 
-/usr/include/glm/ext/vector_relational.hpp:
+/usr/include/glm/ext/vector_float2_precision.hpp:
 
 /usr/include/bits/pthreadtypes.h:
 
@@ -1158,13 +1224,15 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/SFML/Window/ContextSettings.hpp:
 
-/usr/include/c++/16/bits/quoted_string.h:
-
 /usr/include/c++/16/bits/unicode-data.h:
 
 /usr/include/bits/long-double.h:
 
+/usr/include/assimp/texture.h:
+
 /usr/include/c++/16/bits/memory_resource.h:
+
+/usr/include/c++/16/cwchar:
 
 /usr/include/bits/types/sigset_t.h:
 
@@ -1180,9 +1248,15 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/bits/libc-header-start.h:
 
-/usr/include/glm/ext/vector_uint3.hpp:
-
 /usr/include/c++/16/bits/functexcept.h:
+
+/usr/include/glm/mat4x3.hpp:
+
+/home/phoenix/Documents/Code/c++/model2Video/src/glad.c:
+
+/usr/include/bits/stdint-least.h:
+
+/usr/include/c++/16/bits/shared_ptr_base.h:
 
 /usr/include/bits/select.h:
 
@@ -1204,7 +1278,9 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/c++/16/x86_64-pc-linux-gnu/bits/os_defines.h:
 
-/usr/include/glm/gtc/epsilon.hpp:
+/usr/include/glm/ext/vector_int4.hpp:
+
+/usr/include/glm/detail/type_quat.inl:
 
 /usr/include/SFML/Window/Window.hpp:
 
@@ -1220,15 +1296,11 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/gnu/stubs-64.h:
 
-/usr/include/c++/16/bits/stdexcept_except.h:
-
 /usr/include/bits/types/struct_FILE.h:
 
 /usr/include/bits/struct_mutex.h:
 
 /usr/include/c++/16/bits/locale_facets.h:
-
-/usr/include/c++/16/bits/range_access.h:
 
 /usr/lib/ld-linux-x86-64.so.2:
 
@@ -1240,6 +1312,10 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/c++/16/bits/hashtable.h:
 
+/usr/include/c++/16/bits/basic_ios.h:
+
+/usr/include/assimp/defs.h:
+
 /usr/include/glm/ext/vector_bool4_precision.hpp:
 
 /usr/include/SFML/Window/Cursor.hpp:
@@ -1248,13 +1324,13 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/SFML/System/InputStream.hpp:
 
+/usr/include/assimp/matrix3x3.h:
+
 /usr/include/bits/thread-shared-types.h:
 
 /usr/include/bits/uio_lim.h:
 
 /usr/include/c++/16/ext/type_traits.h:
-
-/usr/include/c++/16/bits/requires_hosted.h:
 
 /usr/include/bits/byteswap.h:
 
@@ -1268,10 +1344,6 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/bits/time64.h:
 
-/usr/lib32/libXau.so.6:
-
-/usr/include/SFML/System/Vector3.hpp:
-
 /usr/include/c++/16/bits/enable_special_members.h:
 
 /usr/include/c++/16/bits/invoke.h:
@@ -1280,11 +1352,17 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/c++/16/tr1/exp_integral.tcc:
 
+/usr/include/bits/mathcalls-helper-functions.h:
+
+/usr/include/c++/16/bits/specfun.h:
+
+/usr/include/glm/detail/type_mat4x3.inl:
+
 /usr/include/string.h:
 
-/usr/include/SFML/Window/Event.hpp:
+/usr/include/c++/16/bits/exception_ptr.h:
 
-/usr/include/SFML/System/String.inl:
+/usr/include/assimp/matrix4x4.h:
 
 /usr/include/SFML/System/Angle.inl:
 
@@ -1302,7 +1380,13 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/bits/flt-eval-method.h:
 
+/usr/include/c++/16/bits/unordered_set.h:
+
 /usr/include/bits/types/FILE.h:
+
+/usr/include/glm/ext/vector_uint1_sized.hpp:
+
+/usr/include/stdlib.h:
 
 /usr/include/glm/detail/func_integer.inl:
 
@@ -1322,7 +1406,7 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/c++/16/bits/stl_heap.h:
 
-/usr/include/c++/16/bits/stringfwd.h:
+/usr/include/c++/16/bits/range_access.h:
 
 /usr/include/bits/stdint-intn.h:
 
@@ -1330,11 +1414,17 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/glm/ext/vector_float1.hpp:
 
-/usr/include/c++/16/bits/ranges_cmp.h:
+/usr/include/assimp/Compiler/poppack1.h:
 
-/usr/include/glm/ext/matrix_double4x4_precision.hpp:
+/usr/include/sys/types.h:
 
-/usr/include/glm/ext/quaternion_common.inl:
+/usr/include/c++/16/bits/ranges_algobase.h:
+
+/usr/include/assimp/MathFunctions.h:
+
+/usr/include/bits/wchar.h:
+
+/usr/include/glm/ext/vector_bool1.hpp:
 
 /usr/include/c++/16/bits/basic_string.h:
 
@@ -1362,10 +1452,6 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/c++/16/bits/new_except.h:
 
-/usr/include/dlfcn.h:
-
-/usr/include/glm/ext/vector_float4_precision.hpp:
-
 /usr/include/SFML/Window/WindowBase.hpp:
 
 /usr/include/c++/16/tr1/hypergeometric.tcc:
@@ -1373,6 +1459,16 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 /usr/include/asm-generic/int-ll64.h:
 
 /usr/include/SFML/System/MemoryInputStream.hpp:
+
+/usr/include/SFML/System/Time.hpp:
+
+/usr/include/linux/errno.h:
+
+/usr/include/c++/16/bits/stl_iterator.h:
+
+/usr/include/glm/ext/vector_uint4_sized.hpp:
+
+/usr/include/c++/16/ext/numeric_traits.h:
 
 /usr/include/bits/types/__FILE.h:
 
@@ -1382,13 +1478,13 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/glm/ext/matrix_float4x4_precision.hpp:
 
-/usr/lib/libsfml-window.so.3.1.0:
-
-/usr/include/SFML/System/Time.inl:
-
 /usr/include/SFML/System/TimeoutWithPredicate.hpp:
 
 /usr/include/glm/ext/vector_double4_precision.hpp:
+
+/usr/lib32/libXau.so.6:
+
+/usr/include/SFML/System/Vector3.hpp:
 
 /usr/include/SFML/Window/Context.hpp:
 
@@ -1396,21 +1492,39 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/SFML/Window/Export.hpp:
 
+/usr/include/glm/ext/vector_relational.inl:
+
+/usr/include/c++/16/bits/atomic_lockfree_defines.h:
+
 /usr/include/bits/endian.h:
 
 /usr/include/glm/ext/scalar_uint_sized.hpp:
 
 /usr/include/c++/16/tr1/modified_bessel_func.tcc:
 
-/usr/include/c++/16/bits/parse_numbers.h:
+/usr/include/assimp/color4.h:
 
 /usr/include/glm/detail/compute_vector_decl.hpp:
 
 /usr/include/SFML/Window/VideoMode.hpp:
 
-/usr/include/c++/16/bits/ranges_util.h:
+/usr/include/asm-generic/bitsperlong.h:
 
-/usr/include/glm/ext/vector_int3_sized.hpp:
+/usr/lib/libc.so:
+
+/usr/include/glm/mat2x4.hpp:
+
+/usr/include/asm-generic/types.h:
+
+/usr/include/assimp/light.h:
+
+/usr/include/c++/16/bits/functional_hash.h:
+
+/usr/include/c++/16/bits/stl_bvector.h:
+
+/usr/include/assimp/anim.h:
+
+/usr/include/c++/16/debug/debug.h:
 
 /usr/include/bits/mathcalls-macros.h:
 
@@ -1422,7 +1536,75 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/c++/16/clocale:
 
+/usr/include/bits/dlfcn.h:
+
+/usr/include/glm/detail/_vectorize.hpp:
+
 /usr/include/SFML/System/Utf.hpp:
+
+/usr/include/c++/16/bits/parse_numbers.h:
+
+/usr/include/c++/16/bits/postypes.h:
+
+/usr/include/assimp/material.inl:
+
+/usr/include/c++/16/bits/predefined_ops.h:
+
+/usr/include/c++/16/bits/quoted_string.h:
+
+/usr/include/c++/16/bits/ostream_insert.h:
+
+/usr/include/c++/16/bits/ranges_algo.h:
+
+/usr/include/c++/16/bits/ranges_base.h:
+
+/usr/include/c++/16/bits/ranges_cmp.h:
+
+/usr/include/glm/ext/matrix_double4x4_precision.hpp:
+
+/usr/include/glm/ext/quaternion_common.inl:
+
+/usr/lib/libc.so.6:
+
+/usr/include/bits/fp-fast.h:
+
+/usr/include/c++/16/bits/stl_raw_storage_iter.h:
+
+/usr/include/c++/16/bits/requires_hosted.h:
+
+/usr/include/c++/16/bits/stringfwd.h:
+
+/usr/include/c++/16/bits/shared_ptr_atomic.h:
+
+/usr/include/c++/16/bits/stdexcept_except.h:
+
+/usr/include/c++/16/bits/stdexcept_throw.h:
+
+/usr/include/c++/16/bits/stl_algo.h:
+
+/usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stddef.h:
+
+/usr/include/c++/16/optional:
+
+/usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o:
+
+/usr/include/glm/ext/matrix_double3x2.hpp:
+
+/usr/include/glm/ext/matrix_double4x3.hpp:
+
+/usr/include/c++/16/bits/stl_algobase.h:
+
+/usr/include/c++/16/bits/stl_iterator_base_funcs.h:
+
+/usr/include/c++/16/bits/stl_function.h:
+
+/usr/include/glm/detail/type_vec4.inl:
+
+/usr/include/glm/ext/quaternion_float_precision.hpp:
+
+/usr/include/c++/16/cstdlib:
+
+/usr/include/glm/ext/vector_double3.hpp:
 
 /usr/lib/crtn.o:
 
@@ -1439,6 +1621,8 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 /usr/include/bits/types/__mbstate_t.h:
 
 /usr/include/c++/16/bits/stream_iterator.h:
+
+/usr/include/assimp/material.h:
 
 /usr/include/glm/ext/matrix_double4x3_precision.hpp:
 
@@ -1468,11 +1652,11 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/c++/16/ext/alloc_traits.h:
 
+/usr/include/glm/ext/vector_uint2_sized.hpp:
+
+/usr/include/glm/ext/vector_float4.hpp:
+
 /usr/include/c++/16/bits/uses_allocator_args.h:
-
-/usr/include/c++/16/bits/atomic_lockfree_defines.h:
-
-/usr/include/glm/ext/vector_relational.inl:
 
 /usr/include/c++/16/bits/utility.h:
 
@@ -1480,7 +1664,11 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/c++/16/bits/basic_ios.tcc:
 
+/usr/include/c++/16/pstl/glue_algorithm_defs.h:
+
 /usr/include/c++/16/fstream:
+
+/usr/include/assimp/matrix4x4.inl:
 
 /usr/include/c++/16/cassert:
 
@@ -1504,8 +1692,6 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/c++/16/compare:
 
-/usr/include/glm/gtc/quaternion.inl:
-
 /usr/include/c++/16/cstddef:
 
 /usr/include/c++/16/format:
@@ -1526,13 +1712,15 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/glm/ext/matrix_double4x2.hpp:
 
-/usr/include/c++/16/cwchar:
-
 /usr/include/c++/16/ext/concurrence.h:
 
-/usr/include/glm/ext/vector_float4.hpp:
+/usr/include/glm/gtc/constants.inl:
 
-/usr/include/glm/ext/vector_uint2_sized.hpp:
+/usr/include/c++/16/filesystem:
+
+/usr/include/glm/ext/matrix_float3x3_precision.hpp:
+
+/usr/include/c++/16/functional:
 
 /usr/include/SFML/System/Vector3.inl:
 
@@ -1596,6 +1784,8 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/c++/16/tr1/legendre_function.tcc:
 
+/usr/include/assimp/Compiler/pushpack1.h:
+
 /usr/include/c++/16/tr1/poly_laguerre.tcc:
 
 /usr/include/c++/16/tuple:
@@ -1609,6 +1799,12 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 /usr/include/c++/16/bits/locale_conv.h:
 
 /usr/include/c++/16/typeinfo:
+
+/usr/include/c++/16/unordered_set:
+
+/usr/include/c++/16/tr1/special_function_util.h:
+
+/usr/include/glm/detail/type_vec1.inl:
 
 /usr/include/c++/16/variant:
 
@@ -1646,13 +1842,17 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/glm/common.hpp:
 
-/usr/include/bits/dlfcn.h:
-
-/usr/include/glm/detail/_vectorize.hpp:
-
 /usr/include/c++/16/bits/ostream_print.h:
 
 /usr/include/glm/detail/func_matrix.inl:
+
+/usr/include/glm/integer.hpp:
+
+/usr/include/glm/ext/matrix_float4x4.hpp:
+
+/usr/include/c++/16/bits/streambuf_iterator.h:
+
+/usr/include/glm/detail/func_trigonometric.inl:
 
 /usr/include/c++/16/charconv:
 
@@ -1663,8 +1863,6 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 /usr/include/linux/posix_types.h:
 
 /usr/include/glm/detail/type_mat2x3.hpp:
-
-/usr/include/glm/gtc/matrix_transform.inl:
 
 /usr/include/bits/types/struct_timeval.h:
 
@@ -1702,11 +1900,9 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/glm/detail/type_quat.hpp:
 
-/usr/include/c++/16/tr1/special_function_util.h:
-
-/usr/include/glm/detail/type_vec1.inl:
-
 /usr/include/c++/16/bits/formatfwd.h:
+
+/usr/include/assimp/types.h:
 
 /usr/include/glm/detail/type_vec2.inl:
 
@@ -1768,10 +1964,6 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/glm/ext/matrix_transform.inl:
 
-/usr/include/c++/16/functional:
-
-/usr/include/glm/ext/matrix_float3x3_precision.hpp:
-
 /usr/include/bits/types/struct___jmp_buf_tag.h:
 
 /usr/include/glm/ext/matrix_float3x4.hpp:
@@ -1787,6 +1979,14 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 /usr/include/glm/ext/matrix_float4x2_precision.hpp:
 
 /usr/include/glm/ext/vector_double4.hpp:
+
+/usr/include/glm/gtc/quaternion.hpp:
+
+/usr/include/c++/16/iterator:
+
+/usr/include/endian.h:
+
+/usr/include/glm/ext/matrix_float4x3_precision.hpp:
 
 /usr/include/glm/ext/matrix_projection.hpp:
 
@@ -1816,10 +2016,6 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/glm/ext/scalar_constants.hpp:
 
-/usr/include/bits/wchar.h:
-
-/usr/include/glm/ext/vector_bool1.hpp:
-
 /usr/include/c++/16/cerrno:
 
 /usr/include/glm/ext/vector_bool2.hpp:
@@ -1834,8 +2030,6 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/glm/ext/vector_double1_precision.hpp:
 
-/usr/include/glm/ext/vector_int3.hpp:
-
 /usr/include/c++/16/bits/atomic_wait.h:
 
 /usr/include/glm/ext/vector_double2.hpp:
@@ -1846,86 +2040,6 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/glm/ext/vector_float2.hpp:
 
-/usr/include/stdlib.h:
-
-/usr/include/glm/ext/vector_uint1_sized.hpp:
-
 /usr/include/glm/ext/vector_float3.hpp:
 
 /usr/include/glm/ext/vector_float3_precision.hpp:
-
-/usr/include/glm/ext/vector_int1.hpp:
-
-/usr/include/glm/ext/vector_int1_sized.hpp:
-
-/usr/lib/gcc/x86_64-pc-linux-gnu/16/include/syslimits.h:
-
-/usr/include/c++/16/bits/ostream.h:
-
-/usr/include/glm/ext/vector_int2.hpp:
-
-/usr/include/c++/16/bits/algorithmfwd.h:
-
-/usr/include/glm/ext/vector_int2_sized.hpp:
-
-/usr/include/glm/detail/type_quat.inl:
-
-/usr/include/glm/ext/vector_int4.hpp:
-
-/usr/include/glm/ext/vector_int4_sized.hpp:
-
-/usr/lib/libsfml-system.so.3.1.0:
-
-/usr/include/glm/ext/vector_uint1.hpp:
-
-/usr/include/glm/ext/vector_uint2.hpp:
-
-/usr/include/glm/fwd.hpp:
-
-/usr/include/c++/16/array:
-
-/usr/include/glm/geometric.hpp:
-
-/usr/include/pthread.h:
-
-/usr/include/glm/matrix.hpp:
-
-/usr/include/c++/16/bits/localefwd.h:
-
-/usr/include/glm/glm.hpp:
-
-/usr/include/glm/gtc/constants.hpp:
-
-/usr/include/c++/16/filesystem:
-
-/usr/include/glm/gtc/constants.inl:
-
-/usr/include/bits/types/error_t.h:
-
-/usr/include/glm/gtc/epsilon.inl:
-
-/usr/include/c++/16/x86_64-pc-linux-gnu/bits/atomic_word.h:
-
-/usr/include/glm/gtc/matrix_transform.hpp:
-
-/usr/include/endian.h:
-
-/usr/include/c++/16/iterator:
-
-/usr/include/glm/ext/matrix_float4x3_precision.hpp:
-
-/usr/include/glm/gtc/quaternion.hpp:
-
-/usr/include/glm/gtc/type_ptr.hpp:
-
-/usr/include/glm/gtc/vec1.hpp:
-
-/usr/include/glm/ext/matrix_float4x4.hpp:
-
-/usr/include/c++/16/bits/streambuf_iterator.h:
-
-/usr/include/glm/detail/func_trigonometric.inl:
-
-/usr/include/glm/integer.hpp:
-
-/usr/include/glm/mat2x2.hpp:

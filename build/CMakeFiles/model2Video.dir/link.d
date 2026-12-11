@@ -5,9 +5,12 @@ model2Video: \
   CMakeFiles/model2Video.dir/src/main.cpp.o \
   CMakeFiles/model2Video.dir/src/glad.c.o \
   /usr/lib/libsfml-window.so.3.1.0 \
+  /usr/lib/libassimp.so.6.0.6 \
   /usr/lib/libsfml-system.so.3.1.0 \
   /usr/lib/libGLX.so \
   /usr/lib/libOpenGL.so \
+  /usr/lib/libz.so \
+  /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/librt.a \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/libstdc++.so \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/libm.so \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/libm.so \
@@ -72,11 +75,17 @@ CMakeFiles/model2Video.dir/src/glad.c.o:
 
 /usr/lib/libsfml-window.so.3.1.0:
 
+/usr/lib/libassimp.so.6.0.6:
+
 /usr/lib/libsfml-system.so.3.1.0:
 
 /usr/lib/libGLX.so:
 
 /usr/lib/libOpenGL.so:
+
+/usr/lib/libz.so:
+
+/usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/librt.a:
 
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/libstdc++.so:
 

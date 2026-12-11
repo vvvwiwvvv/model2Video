@@ -266,6 +266,9 @@ SFML_DIR:PATH=/usr/lib/cmake/SFML
 //Path to a file.
 SFML_DOC_DIR:PATH=/usr/share/doc/SFML
 
+//The directory containing a CMake configuration file for assimp.
+assimp_DIR:PATH=/usr/lib/cmake/assimp-6.0
+
 //Value Computed by CMake
 model2Video_BINARY_DIR:STATIC=/home/phoenix/Documents/Code/c++/model2Video/build
 

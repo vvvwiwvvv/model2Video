@@ -113,9 +113,11 @@ model2Video: CMakeFiles/model2Video.dir/src/glad.c.o
 model2Video: CMakeFiles/model2Video.dir/build.make
 model2Video: CMakeFiles/model2Video.dir/compiler_depend.ts
 model2Video: /usr/lib/libsfml-window.so.3.1.0
+model2Video: /usr/lib/libassimp.so.6.0.6
 model2Video: /usr/lib/libsfml-system.so.3.1.0
 model2Video: /usr/lib/libGLX.so
 model2Video: /usr/lib/libOpenGL.so
+model2Video: /usr/lib/libz.so
 model2Video: CMakeFiles/model2Video.dir/link.txt
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/phoenix/Documents/Code/c++/model2Video/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Linking CXX executable model2Video"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/model2Video.dir/link.txt --verbose=$(VERBOSE)

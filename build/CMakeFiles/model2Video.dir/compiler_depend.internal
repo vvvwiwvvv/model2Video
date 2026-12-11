@@ -134,6 +134,36 @@ CMakeFiles/model2Video.dir/src/main.cpp.o
  /usr/include/asm/posix_types_64.h
  /usr/include/asm/types.h
  /usr/include/assert.h
+ /usr/include/assimp/Compiler/poppack1.h
+ /usr/include/assimp/Compiler/pushpack1.h
+ /usr/include/assimp/Importer.hpp
+ /usr/include/assimp/MathFunctions.h
+ /usr/include/assimp/aabb.h
+ /usr/include/assimp/anim.h
+ /usr/include/assimp/camera.h
+ /usr/include/assimp/color4.h
+ /usr/include/assimp/color4.inl
+ /usr/include/assimp/config.h
+ /usr/include/assimp/defs.h
+ /usr/include/assimp/light.h
+ /usr/include/assimp/material.h
+ /usr/include/assimp/material.inl
+ /usr/include/assimp/matrix3x3.h
+ /usr/include/assimp/matrix3x3.inl
+ /usr/include/assimp/matrix4x4.h
+ /usr/include/assimp/matrix4x4.inl
+ /usr/include/assimp/mesh.h
+ /usr/include/assimp/metadata.h
+ /usr/include/assimp/postprocess.h
+ /usr/include/assimp/quaternion.h
+ /usr/include/assimp/quaternion.inl
+ /usr/include/assimp/scene.h
+ /usr/include/assimp/texture.h
+ /usr/include/assimp/types.h
+ /usr/include/assimp/vector2.h
+ /usr/include/assimp/vector2.inl
+ /usr/include/assimp/vector3.h
+ /usr/include/assimp/vector3.inl
  /usr/include/bits/atomic_wide_counter.h
  /usr/include/bits/byteswap.h
  /usr/include/bits/cpu-set.h
@@ -210,6 +240,7 @@ CMakeFiles/model2Video.dir/src/main.cpp.o
  /usr/include/bits/wctype-wchar.h
  /usr/include/bits/wordsize.h
  /usr/include/bits/xopen_lim.h
+ /usr/include/c++/16/algorithm
  /usr/include/c++/16/array
  /usr/include/c++/16/backward/auto_ptr.h
  /usr/include/c++/16/backward/binders.h
@@ -285,6 +316,7 @@ CMakeFiles/model2Video.dir/src/main.cpp.o
  /usr/include/c++/16/bits/ptr_traits.h
  /usr/include/c++/16/bits/quoted_string.h
  /usr/include/c++/16/bits/range_access.h
+ /usr/include/c++/16/bits/ranges_algo.h
  /usr/include/c++/16/bits/ranges_algobase.h
  /usr/include/c++/16/bits/ranges_base.h
  /usr/include/c++/16/bits/ranges_cmp.h
@@ -327,6 +359,7 @@ CMakeFiles/model2Video.dir/src/main.cpp.o
  /usr/include/c++/16/bits/uniform_int_dist.h
  /usr/include/c++/16/bits/unique_ptr.h
  /usr/include/c++/16/bits/unordered_map.h
+ /usr/include/c++/16/bits/unordered_set.h
  /usr/include/c++/16/bits/uses_allocator.h
  /usr/include/c++/16/bits/uses_allocator_args.h
  /usr/include/c++/16/bits/utility.h
@@ -381,6 +414,7 @@ CMakeFiles/model2Video.dir/src/main.cpp.o
  /usr/include/c++/16/optional
  /usr/include/c++/16/ostream
  /usr/include/c++/16/pstl/execution_defs.h
+ /usr/include/c++/16/pstl/glue_algorithm_defs.h
  /usr/include/c++/16/pstl/glue_memory_defs.h
  /usr/include/c++/16/pstl/pstl_config.h
  /usr/include/c++/16/ratio
@@ -407,6 +441,7 @@ CMakeFiles/model2Video.dir/src/main.cpp.o
  /usr/include/c++/16/type_traits
  /usr/include/c++/16/typeinfo
  /usr/include/c++/16/unordered_map
+ /usr/include/c++/16/unordered_set
  /usr/include/c++/16/utility
  /usr/include/c++/16/variant
  /usr/include/c++/16/vector
@@ -653,6 +688,7 @@ model2Video
  /usr/lib/libc.so
  /usr/lib/libgcc_s.so.1
  /usr/lib/libm.so
+ /usr/lib/librt.a
  /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o
  /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o
  /usr/lib/gcc/x86_64-pc-linux-gnu/16/libatomic.so
@@ -673,6 +709,7 @@ model2Video
  /usr/lib/libXi.so.6
  /usr/lib/libXrandr.so.2
  /usr/lib/libXrender.so.1
+ /usr/lib/libassimp.so.6.0.6
  /usr/lib/libc.so.6
  /usr/lib/libc_nonshared.a
  /usr/lib/libm.so.6
@@ -681,6 +718,7 @@ model2Video
  /usr/lib/libsfml-window.so.3.1.0
  /usr/lib/libudev.so.1
  /usr/lib/libxcb.so.1
+ /usr/lib/libz.so
  /usr/lib32/libGLdispatch.so.0
  /usr/lib32/libX11.so.6
  /usr/lib32/libXau.so.6
