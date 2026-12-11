@@ -10,16 +10,19 @@
 #include <assimp/scene.h>
 #include <cstddef>
 #include <fstream>
+#include <functional>
 #include <glad/glad.h>
 #include <glm/ext/matrix_float4x4.hpp>
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/ext/vector_float3.hpp>
 #include <glm/glm.hpp>
+#include <glm/gtc/matrix_inverse.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <unordered_map>
 #include <vector>
 // function for creating shader program
 GLuint createShaderProgram(const std::string &vertexShaderPath,
@@ -69,6 +72,19 @@ struct Vertex {
   glm::vec2 TexCoords;
 };
 
+template <typename... temp> bool ask(std::string prompt, temp &...target) {
+  std::cout << prompt;
+  std::string line;
+  if (!std::getline(std::cin, line)) {
+    return false;
+  }
+  std::istringstream ss(line);
+  if (line.empty())
+    return false;
+  ((ss >> target), ...);
+  return true;
+}
+
 // main
 int main() {
   // window setup
@@ -92,24 +108,21 @@ int main() {
   auto fov = 45.0f;
   auto lightdir = glm::vec3(0.5, 1.0, 0.8);
   auto basecol = glm::vec3(0.2, 0.6, 1.0);
+  auto bgCol = glm::vec3(0.2f, 0.2f, 0.3f);
+
   std::string name = "okuu.glb";
 
   // input params
-  std::cout << "Enter glb model name (eg: okuu.glb): \n";
-  std::cin >> name;
-  std::cout << "Enter Sping speed (eg: 1.0): \n";
-  std::cin >> speed;
-  std::cout << "Enter fov (eg: 45): \n";
-  std::cin >> fov;
-  std::cout << "Enter axis offset (eg: 0.0 1.0 0.0): \n";
-  std::cin >> axis.x >> axis.y >> axis.z;
-  std::cout << "Enter view offset (eg: 0.0 0.0 3.0): \n";
-  std::cin >> location.x >> location.y >> location.z;
-  std::cout << "Enter base colour  (eg: 0.2 0.6 1.0): \n";
-  std::cin >> basecol.x >> basecol.y >> basecol.z;
-  std::cout << "Enter light direction (eg: 0.5 1.0 0.8): \n";
-  std::cin >> lightdir.x >> lightdir.y >> lightdir.z;
 
+  ask("Model name [eg: okuu.glb]: ", name);
+  ask("Speed [eg: 2.0]: ", speed);
+  ask("FOV [eg: 45]: ", fov);
+  ask("Axis offset [eg: 0.5 0.7 0.3]: ", axis.x, axis.y, axis.z);
+  ask("View offset [eg: 0.0 0.0 3.0]: ", location.x, location.y, location.z);
+  ask("Base colour [eg: 0.2 0.6 1.0]: ", basecol.x, basecol.y, basecol.z);
+  ask("Light direction [eg: 0.5 1.0 0.8]: ", lightdir.x, lightdir.y,
+      lightdir.z);
+  ask("Background Colour [eg: 0.0 0.0 0.0]: ", bgCol.x, bgCol.y, bgCol.z);
   // opengl setup
   if (!gladLoadGL()) {
     std::cerr << "Failed to initialize GLAD\n";
@@ -131,37 +144,55 @@ int main() {
       "assets/in/" + name, aiProcess_Triangulate | aiProcess_GenSmoothNormals |
                                aiProcess_JoinIdenticalVertices);
 
+  std::unordered_map<unsigned int, glm::mat4> meshTransforms;
+  std::function<void(const aiNode *, const glm::mat4 &)> walk =
+      [&](const aiNode *node, const glm::mat4 &parent) {
+        glm::mat4 local =
+            glm::transpose(glm::make_mat4(&node->mTransformation.a1));
+        glm::mat4 world = parent * local;
+        for (unsigned int i = 0; i < node->mNumMeshes; ++i)
+          meshTransforms[node->mMeshes[i]] = world;
+        for (unsigned int i = 0; i < node->mNumChildren; ++i)
+          walk(node->mChildren[i], world);
+      };
+  walk(object->mRootNode, glm::mat4(1.0f));
   std::vector<Vertex> vertices;
   std::vector<int> index;
   glm::vec3 bmin(FLT_MAX);
   glm::vec3 bmax(-FLT_MAX);
 
-  const aiMesh *mesh =
-      object
-          ->mMeshes[0]; // maybe add getting all meshes later //this loops thu
-                        // all verts in the mesh and adds to the array vertices
-  for (int i = 0; i < mesh->mNumVertices; i++) {
-    glm::vec3 check = glm::vec3(mesh->mVertices[i].x, mesh->mVertices[i].y,
-                                mesh->mVertices[i].z);
-    bmin = glm::min(bmin, check);
-    bmax = glm::max(bmax, check);
+  for (int m = 0; m < object->mNumMeshes; m++) {
+    const aiMesh *mesh = object->mMeshes[m];
+    int base = static_cast<unsigned int>(vertices.size());
+    glm::mat4 xform =
+        meshTransforms.count(m) ? meshTransforms[m] : glm::mat4(1.0f);
+    glm::mat3 nrmMat = glm::inverseTranspose(glm::mat3(xform));
+    for (int i = 0; i < mesh->mNumVertices; i++) {
 
-    Vertex vert;
-    vert.Position = glm::vec3(mesh->mVertices[i].x, mesh->mVertices[i].y,
-                              mesh->mVertices[i].z);
+      Vertex vert;
+      glm::vec3 pos = {mesh->mVertices[i].x, mesh->mVertices[i].y,
+                       mesh->mVertices[i].z};
+      vert.Position = glm::vec3(xform * glm::vec4(pos, 1.0f));
+      bmin = glm::min(bmin, vert.Position);
+      bmax = glm::max(bmax, vert.Position);
+      vert.Normal = mesh->mNormals
+                        ? glm::vec3(mesh->mNormals[i].x, mesh->mNormals[i].y,
+                                    mesh->mNormals[i].z)
+                        : glm::vec3(0.0f, 1.0f, 0.0f);
 
-    vert.Normal = glm::vec3(mesh->mNormals[i].x, mesh->mNormals[i].y,
-                            mesh->mNormals[i].z);
-    vert.TexCoords =
-        glm::vec2(mesh->mTextureCoords[0][i].x, mesh->mTextureCoords[0][i].y);
+      vert.TexCoords = mesh->mTextureCoords[0]
+                           ? glm::vec2(mesh->mTextureCoords[0][i].x,
+                                       mesh->mTextureCoords[0][i].y)
+                           : glm::vec2(0.0f);
 
-    vertices.push_back(vert);
-  }
+      vertices.push_back(vert);
+    }
 
-  for (int i = 0; i < mesh->mNumFaces; i++) { // adds all indices to index
-    aiFace face = mesh->mFaces[i];
-    for (int j = 0; j < face.mNumIndices; j++) {
-      index.push_back(face.mIndices[j]);
+    for (int i = 0; i < mesh->mNumFaces; i++) { // adds all indices to index
+      aiFace face = mesh->mFaces[i];
+      for (int j = 0; j < face.mNumIndices; j++) {
+        index.push_back(base + face.mIndices[j]);
+      }
     }
   }
 
@@ -245,6 +276,7 @@ int main() {
       if (event->is<sf::Event::Closed>())
         running = false;
     }
+    glClearColor(bgCol.r, bgCol.g, bgCol.b, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     float angle = clock.getElapsedTime().asSeconds() * speed;
 

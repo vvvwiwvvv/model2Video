@@ -626,6 +626,8 @@ CMakeFiles/model2Video.dir/src/main.cpp.o: /home/phoenix/Documents/Code/c++/mode
   /usr/include/glm/gtc/constants.inl \
   /usr/include/glm/gtc/epsilon.hpp \
   /usr/include/glm/gtc/epsilon.inl \
+  /usr/include/glm/gtc/matrix_inverse.hpp \
+  /usr/include/glm/gtc/matrix_inverse.inl \
   /usr/include/glm/gtc/matrix_transform.hpp \
   /usr/include/glm/gtc/matrix_transform.inl \
   /usr/include/glm/gtc/quaternion.hpp \
@@ -884,6 +886,8 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 /usr/include/glm/gtc/quaternion.inl:
 
 /usr/include/glm/gtc/matrix_transform.inl:
+
+/usr/include/glm/gtc/matrix_inverse.hpp:
 
 /usr/include/glm/gtc/epsilon.hpp:
 
@@ -1240,6 +1244,8 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 /usr/include/c++/16/bits/chrono_io.h:
 
 /usr/include/c++/16/bits/exception.h:
+
+/usr/include/glm/gtc/matrix_inverse.inl:
 
 /usr/include/c++/16/bits/std_function.h:
 
