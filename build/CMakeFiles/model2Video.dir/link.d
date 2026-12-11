@@ -4,11 +4,12 @@ model2Video: \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o \
   CMakeFiles/model2Video.dir/src/main.cpp.o \
   CMakeFiles/model2Video.dir/src/glad.c.o \
-  /usr/lib/libsfml-window.so.3.1.0 \
+  /usr/lib/libsfml-graphics.so.3.1.0 \
   /usr/lib/libassimp.so.6.0.6 \
-  /usr/lib/libsfml-system.so.3.1.0 \
   /usr/lib/libGLX.so \
   /usr/lib/libOpenGL.so \
+  /usr/lib/libsfml-window.so.3.1.0 \
+  /usr/lib/libsfml-system.so.3.1.0 \
   /usr/lib/libz.so \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/librt.a \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/libstdc++.so \
@@ -41,6 +42,12 @@ model2Video: \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/libgcc.a \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crtn.o \
+  /usr/lib32/libfreetype.so.6 \
+  /usr/lib/libfreetype.so.6 \
+  /usr/lib/libharfbuzz.so.0 \
+  /usr/lib/ld-linux-x86-64.so.2 \
+  /usr/lib32/libGLdispatch.so.0 \
+  /usr/lib/libGLdispatch.so.0 \
   /usr/lib32/libX11.so.6 \
   /usr/lib/libX11.so.6 \
   /usr/lib/libXrandr.so.2 \
@@ -48,9 +55,15 @@ model2Video: \
   /usr/lib/libXi.so.6 \
   /usr/lib32/libudev.so.1 \
   /usr/lib/libudev.so.1 \
-  /usr/lib/ld-linux-x86-64.so.2 \
-  /usr/lib32/libGLdispatch.so.0 \
-  /usr/lib/libGLdispatch.so.0 \
+  /usr/lib32/libbz2.so.1.0 \
+  /usr/lib/libbz2.so.1.0 \
+  /usr/lib32/libpng16.so.16 \
+  /usr/lib/libpng16.so.16 \
+  /usr/lib32/libbrotlidec.so.1 \
+  /usr/lib/libbrotlidec.so.1 \
+  /usr/lib32/libglib-2.0.so.0 \
+  /usr/lib/libglib-2.0.so.0 \
+  /usr/lib/libgraphite2.so.3 \
   /usr/lib32/libxcb.so.1 \
   /usr/lib/libxcb.so.1 \
   /usr/lib32/libXext.so.6 \
@@ -58,6 +71,10 @@ model2Video: \
   /usr/lib/libXrender.so.1 \
   /usr/lib32/libXfixes.so.3 \
   /usr/lib/libXfixes.so.3 \
+  /usr/lib32/libbrotlicommon.so.1 \
+  /usr/lib/libbrotlicommon.so.1 \
+  /usr/lib32/libpcre2-8.so.0 \
+  /usr/lib/libpcre2-8.so.0 \
   /usr/lib32/libXau.so.6 \
   /usr/lib/libXau.so.6 \
   /usr/lib32/libXdmcp.so.6 \
@@ -73,15 +90,17 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 CMakeFiles/model2Video.dir/src/glad.c.o:
 
-/usr/lib/libsfml-window.so.3.1.0:
+/usr/lib/libsfml-graphics.so.3.1.0:
 
 /usr/lib/libassimp.so.6.0.6:
-
-/usr/lib/libsfml-system.so.3.1.0:
 
 /usr/lib/libGLX.so:
 
 /usr/lib/libOpenGL.so:
+
+/usr/lib/libsfml-window.so.3.1.0:
+
+/usr/lib/libsfml-system.so.3.1.0:
 
 /usr/lib/libz.so:
 
@@ -147,6 +166,18 @@ CMakeFiles/model2Video.dir/src/glad.c.o:
 
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crtn.o:
 
+/usr/lib32/libfreetype.so.6:
+
+/usr/lib/libfreetype.so.6:
+
+/usr/lib/libharfbuzz.so.0:
+
+/usr/lib/ld-linux-x86-64.so.2:
+
+/usr/lib32/libGLdispatch.so.0:
+
+/usr/lib/libGLdispatch.so.0:
+
 /usr/lib32/libX11.so.6:
 
 /usr/lib/libX11.so.6:
@@ -161,11 +192,23 @@ CMakeFiles/model2Video.dir/src/glad.c.o:
 
 /usr/lib/libudev.so.1:
 
-/usr/lib/ld-linux-x86-64.so.2:
+/usr/lib32/libbz2.so.1.0:
 
-/usr/lib32/libGLdispatch.so.0:
+/usr/lib/libbz2.so.1.0:
 
-/usr/lib/libGLdispatch.so.0:
+/usr/lib32/libpng16.so.16:
+
+/usr/lib/libpng16.so.16:
+
+/usr/lib32/libbrotlidec.so.1:
+
+/usr/lib/libbrotlidec.so.1:
+
+/usr/lib32/libglib-2.0.so.0:
+
+/usr/lib/libglib-2.0.so.0:
+
+/usr/lib/libgraphite2.so.3:
 
 /usr/lib32/libxcb.so.1:
 
@@ -180,6 +223,14 @@ CMakeFiles/model2Video.dir/src/glad.c.o:
 /usr/lib32/libXfixes.so.3:
 
 /usr/lib/libXfixes.so.3:
+
+/usr/lib32/libbrotlicommon.so.1:
+
+/usr/lib/libbrotlicommon.so.1:
+
+/usr/lib32/libpcre2-8.so.0:
+
+/usr/lib/libpcre2-8.so.0:
 
 /usr/lib32/libXau.so.6:
 

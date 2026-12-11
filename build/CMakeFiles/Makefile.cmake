@@ -13,6 +13,8 @@ set(CMAKE_MAKEFILE_DEPENDS
   "CMakeFiles/4.5.1/CMakeSystem.cmake"
   "/usr/lib/cmake/SFML/SFMLConfig.cmake"
   "/usr/lib/cmake/SFML/SFMLConfigVersion.cmake"
+  "/usr/lib/cmake/SFML/SFMLGraphicsSharedTargets-release.cmake"
+  "/usr/lib/cmake/SFML/SFMLGraphicsSharedTargets.cmake"
   "/usr/lib/cmake/SFML/SFMLSystemSharedTargets-release.cmake"
   "/usr/lib/cmake/SFML/SFMLSystemSharedTargets.cmake"
   "/usr/lib/cmake/SFML/SFMLWindowSharedTargets-release.cmake"

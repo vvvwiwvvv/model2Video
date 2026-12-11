@@ -1,8 +1,10 @@
+#include <SFML/Graphics/Image.hpp>
 #include <SFML/Window.hpp>
 #include <SFML/Window/VideoMode.hpp>
 #include <SFML/Window/Window.hpp>
 #include <SFML/Window/WindowEnums.hpp>
 #include <assimp/Importer.hpp>
+#include <assimp/material.h>
 #include <assimp/mesh.h>
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
@@ -19,7 +21,6 @@
 #include <sstream>
 #include <string>
 #include <vector>
-
 // function for creating shader program
 GLuint createShaderProgram(const std::string &vertexShaderPath,
                            const std::string &fragmentShaderPath) {
@@ -91,10 +92,10 @@ int main() {
   auto fov = 45.0f;
   auto lightdir = glm::vec3(0.5, 1.0, 0.8);
   auto basecol = glm::vec3(0.2, 0.6, 1.0);
-  std::string name = "meow.obj";
+  std::string name = "okuu.glb";
 
   // input params
-  std::cout << "Enter model name (eg: rock.fbx): \n";
+  std::cout << "Enter glb model name (eg: okuu.glb): \n";
   std::cin >> name;
   std::cout << "Enter Sping speed (eg: 1.0): \n";
   std::cin >> speed;
@@ -163,6 +164,36 @@ int main() {
       index.push_back(face.mIndices[j]);
     }
   }
+
+  GLuint textureID = 0;
+  aiMaterial *texMaterial =
+      object->mMaterials[object->mMeshes[0]->mMaterialIndex]; // not entirely
+                                                              // suree what this
+                                                              // does ngl
+  aiString texPath;                                           // :robot:
+  if (texMaterial->GetTexture(aiTextureType_DIFFUSE, 0, &texPath) ==
+      AI_SUCCESS) {
+    std::string texturePath = texPath.C_Str(); // convert to c string
+    sf::Image img;
+    bool valid;
+    if (!texturePath.empty() and texturePath[0] == '*') {
+      auto *t = object->mTextures[std::stoi(texturePath.substr(1))];
+      valid = img.loadFromMemory(t->pcData, t->mWidth);
+    } else {
+      valid = img.loadFromFile("assets/in/" + texturePath);
+    }
+    if (valid) {
+      img.flipVertically();
+      glGenTextures(1, &textureID);
+      glBindTexture(GL_TEXTURE_2D, textureID);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, img.getSize().x, img.getSize().y,
+                   0, GL_RGBA, GL_UNSIGNED_BYTE, img.getPixelsPtr());
+      glGenerateMipmap(GL_TEXTURE_2D);
+    }
+  }
+
   glm::vec3 center = (bmin + bmax) * 0.5f;
   float scaleAmount =
       2.0f / std::max({(bmax - bmin).x, (bmax - bmin).y, (bmax - bmin).z});
@@ -197,6 +228,14 @@ int main() {
               basecol.z);
   glUniform3f(glGetUniformLocation(program, "lightdir"), lightdir.x, lightdir.y,
               lightdir.z);
+  glUniform1i(glGetUniformLocation(program, "textureSampler"), 0);
+  if (textureID != 0) {
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, textureID);
+  }
+  glUniform1i(glGetUniformLocation(program, "textureSampler"), 0);
+  glUniform1i(glGetUniformLocation(program, "hasTexture"),
+              textureID != 0); // NEW
   GLuint modelLoc = glGetUniformLocation(program, "model");
   GLuint mvpLoc = glGetUniformLocation(program, "mvp");
 
@@ -206,7 +245,6 @@ int main() {
       if (event->is<sf::Event::Closed>())
         running = false;
     }
-
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     float angle = clock.getElapsedTime().asSeconds() * speed;
 
