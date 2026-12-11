@@ -1,0 +1,14 @@
+[
+{
+  "directory": "/home/phoenix/Documents/Code/c++/model2Video/build",
+  "command": "/usr/bin/c++  -I/home/phoenix/Documents/Code/c++/model2Video/include -std=gnu++20 -o CMakeFiles/model2Video.dir/src/main.cpp.o -c /home/phoenix/Documents/Code/c++/model2Video/src/main.cpp",
+  "file": "/home/phoenix/Documents/Code/c++/model2Video/src/main.cpp",
+  "output": "CMakeFiles/model2Video.dir/src/main.cpp.o"
+},
+{
+  "directory": "/home/phoenix/Documents/Code/c++/model2Video/build",
+  "command": "/usr/bin/cc  -I/home/phoenix/Documents/Code/c++/model2Video/include  -o CMakeFiles/model2Video.dir/src/glad.c.o -c /home/phoenix/Documents/Code/c++/model2Video/src/glad.c",
+  "file": "/home/phoenix/Documents/Code/c++/model2Video/src/glad.c",
+  "output": "CMakeFiles/model2Video.dir/src/glad.c.o"
+}
+]

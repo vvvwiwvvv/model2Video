@@ -1,0 +1,3 @@
+/home/phoenix/Documents/Code/c++/model2Video/build/CMakeFiles/model2Video.dir
+/home/phoenix/Documents/Code/c++/model2Video/build/CMakeFiles/edit_cache.dir
+/home/phoenix/Documents/Code/c++/model2Video/build/CMakeFiles/rebuild_cache.dir
