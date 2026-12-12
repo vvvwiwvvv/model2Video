@@ -27,6 +27,14 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+// for windows (may or may not work i dont have windows)
+#ifdef _WIN32
+#define POPEN(cmd, mode) _popen(cmd, mode "b")
+#define PCLOSE(pipe) _pclose(pipe)
+#else
+#define POPEN(cmd, mode) popen(cmd, mode)
+#define PCLOSE(pipe) pclose(pipe)
+#endif
 
 // function for creating shader program
 // ty learnopengl
@@ -100,13 +108,14 @@ int main() {
   auto fov = 45.0f;
   auto lightdir = glm::vec3(0.5, 1.0, 0.8);
   auto basecol = glm::vec3(0.2, 0.2, 0.9);
-  auto bgCol = glm::vec3(0.0f, 1.0f, 0.0f);
+  auto bgCol = glm::vec3(0.0f, 0.0f, 0.0f);
   int width = 800;
   int height = 800;
   auto displacement = glm::vec3(0.0f, 0.0f, 0.0f);
   float maxDisplacement = 30.0;
   float minDisplacement = 0.6;
   std::string name = "okuu.glb";
+  float opacity = 0.0f;
 
   // input params
   ask(".glb model name [eg: okuu.glb]: ", name);
@@ -119,7 +128,8 @@ int main() {
   ask("Base model colour [eg: 0.2 0.6 1.0]: ", basecol.x, basecol.y, basecol.z);
   ask("Light direction [eg: 0.5 1.0 0.8]: ", lightdir.x, lightdir.y,
       lightdir.z);
-  ask("Background Colour [eg: 0.0 1.0 0.0]: ", bgCol.x, bgCol.y, bgCol.z);
+  ask("Background Colour [eg: 0.0 0.0 0.0]: ", bgCol.x, bgCol.y, bgCol.z);
+  ask("Background opacity [eg: 0.0]: ", opacity);
   ask("Window width [eg: 800]: ", width);
   ask("Window height [eg: 800]: ", height);
   ask("Max displacement [eg: 30.0]: ", maxDisplacement);
@@ -146,7 +156,7 @@ int main() {
     return -1;
   }
   std::cout << "opengl " << glGetString(GL_VERSION) << '\n'; // test
-                                                             //
+
   glEnable(GL_DEPTH_TEST);
   glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
   GLuint program =
@@ -155,18 +165,6 @@ int main() {
     std::cerr << "shaders not found\n";
     return -1;
   }
-
-  // ffmpreg
-  std::string command =
-      "ffmpeg -y -f rawvideo -pixel_format rgb24 -video_size " +
-      std::to_string(width) + "x" + std::to_string(height) +
-      " -framerate 60 -i - "
-      "-vf \"vflip,fps=30,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse\" "
-      "-loop 0 "
-      "assets/out/" +
-      name + ".gif";
-
-  auto fpipe = popen(command.c_str(), "w");
 
   // 3d model loader w assimp
   Assimp::Importer importer;
@@ -188,12 +186,48 @@ int main() {
       };
   walk(object->mRootNode, glm::mat4(1.0f));
   std::vector<Vertex> vertices;
-  std::vector<int> index;
+  std::vector<unsigned int> index;
+
+  std::vector<int> meshIndex; // for multipole textures
+  std::vector<unsigned> meshTexture;
+
   glm::vec3 bmin(FLT_MAX);
   glm::vec3 bmax(-FLT_MAX); // min and max sizes for scaling down
+  std::vector<GLuint> materialTextures(object->mNumMaterials, 0);
+
+  for (unsigned mi = 0; mi < object->mNumMaterials; mi++) {
+    aiMaterial *mat = object->mMaterials[mi];
+    aiString texPath;
+    if (mat->GetTexture(aiTextureType_DIFFUSE, 0, &texPath) != AI_SUCCESS) {
+      continue;
+    }
+    std::string texturePath = texPath.C_Str(); // convert c string
+    sf::Image img;                             // use sfml image to add texture
+    bool valid = false;
+    if (!texturePath.empty() and texturePath[0] == '*') {
+      auto *t = object->mTextures[std::stoi(texturePath.substr(1))];
+      valid = img.loadFromMemory(t->pcData, t->mWidth);
+    } else {
+      valid = img.loadFromFile("assets/in/" + texturePath); // proably wont work
+    }
+    if (valid) {            // see if atleast one method worked
+      img.flipVertically(); // otherwise it becomes evil
+      GLuint tex;
+      glGenTextures(1, &tex);
+      glBindTexture(GL_TEXTURE_2D, tex);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, img.getSize().x, img.getSize().y,
+                   0, GL_RGBA, GL_UNSIGNED_BYTE, img.getPixelsPtr());
+      glGenerateMipmap(GL_TEXTURE_2D);
+
+      materialTextures[mi] = tex;
+    }
+  }
 
   // loop over meshes
   for (int m = 0; m < object->mNumMeshes; m++) {
+    meshIndex.push_back((int)index.size());
     const aiMesh *mesh = object->mMeshes[m];
     int base = static_cast<unsigned int>(vertices.size());
     glm::mat4 xform =
@@ -232,37 +266,8 @@ int main() {
         index.push_back(base + face.mIndices[j]);
       }
     }
-  }
 
-  GLuint textureID = 0;
-  aiMaterial *texMaterial =
-      object->mMaterials[object->mMeshes[0]->mMaterialIndex]; // not entirely
-                                                              // suree what this
-                                                              // does ngl
-
-  aiString texPath;
-  // check if texture
-  if (texMaterial->GetTexture(aiTextureType_DIFFUSE, 0, &texPath) ==
-      AI_SUCCESS) {
-    std::string texturePath = texPath.C_Str(); // convert c string
-    sf::Image img;                             // use sfml image to add texture
-    bool valid;
-    if (!texturePath.empty() and texturePath[0] == '*') {
-      auto *t = object->mTextures[std::stoi(texturePath.substr(1))];
-      valid = img.loadFromMemory(t->pcData, t->mWidth);
-    } else {
-      valid = img.loadFromFile("assets/in/" + texturePath); // proably wont work
-    }
-    if (valid) {            // see if atleast one method worked
-      img.flipVertically(); // otherwise it becomes evil
-      glGenTextures(1, &textureID);
-      glBindTexture(GL_TEXTURE_2D, textureID);
-      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, img.getSize().x, img.getSize().y,
-                   0, GL_RGBA, GL_UNSIGNED_BYTE, img.getPixelsPtr());
-      glGenerateMipmap(GL_TEXTURE_2D);
-    }
+    meshTexture.push_back(materialTextures[mesh->mMaterialIndex]);
   }
 
   // get center and scale amounts for zoom and stuff
@@ -300,21 +305,25 @@ int main() {
               lightdir.z);
   glUniform1i(glGetUniformLocation(program, "textureSampler"), 0);
 
-  // if texture exists bind it
-  if (textureID != 0) {
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, textureID);
-  }
-
-  // tell shader we have texture (for basecol if texture doesnt laod)
-  glUniform1i(glGetUniformLocation(program, "textureSampler"), 0);
-  glUniform1i(glGetUniformLocation(program, "hasTexture"), textureID != 0);
   GLuint modelLoc = glGetUniformLocation(program, "model");
   GLuint mvpLoc = glGetUniformLocation(program, "mvp");
+  GLint hasTextureLoc = glGetUniformLocation(program, "hasTexture");
   clock.restart();
   bool closed = false;                                   // ffmpeg stream closed
-  std::vector<unsigned char> pixels(width * height * 3); // pixels list
+  std::vector<unsigned char> pixels(width * height * 4); // pixels list
                                                          //
+  //"""" is due to nvim wrapping
+  //  ffmpreg
+  std::string command =
+      "ffmpeg -y -f rawvideo -pixel_format rgba -video_size " +
+      std::to_string(width) + "x" + std::to_string(height) +
+      " -framerate 60 -i - -vf "
+      "\"vflip,fps=30,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse\" "
+      "-loop 0 assets/out/" +
+      name + ".gif";
+
+  auto fpipe = popen(command.c_str(), "w");
+
   // mian loop
   while (running) {
     while (const std::optional event = window.pollEvent()) {
@@ -322,7 +331,7 @@ int main() {
         running = false;
     }
     // clear with bgcol
-    glClearColor(bgCol.r, bgCol.g, bgCol.b, 1.0f);
+    glClearColor(bgCol.r, bgCol.g, bgCol.b, 0.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     // get time
     float timeelapsed = clock.getElapsedTime().asSeconds();
@@ -345,9 +354,9 @@ int main() {
                       glm::scale(glm::mat4(1.0f), glm::vec3(scaleAmount)) *
                       glm::translate(glm::mat4(1.0f), -center);
     // dispalcement
-    glm::mat4 view =
-        glm::lookAt(location + (displacement * timeelapsed),
-                    glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+    glm::mat4 view = glm::lookAt(location + (displacement * timeelapsed),
+                                 glm::vec3(0.0f, 0.0f, 0.0f),
+                                 glm::vec3(0.0f, 1.0f, opacity));
     // fov
     glm::mat4 proj = glm::perspective(glm::radians(fov), aspect, 0.1f, 100.0f);
     // transforamtion
@@ -358,12 +367,26 @@ int main() {
 
     glBindVertexArray(vao);
     // draw triangles
-    glDrawElements(GL_TRIANGLES, index.size(), GL_UNSIGNED_INT, 0);
+    //
+    for (int m = 0; m < meshIndex.size(); m++) {
+      int f = meshIndex[m];
+      int l;
+      if (m + 1 < meshIndex.size()) {
+        l = meshIndex[m + 1];
+      } else {
+        l = index.size();
+      }
+
+      glBindTexture(GL_TEXTURE_2D, meshTexture[m]);
+      glUniform1i(hasTextureLoc, meshTexture[m] != 0);
+      glDrawElements(GL_TRIANGLES, l - f, GL_UNSIGNED_INT,
+                     (void *)(size_t)(f * 4));
+    }
     glBindVertexArray(0);
 
     // write pixel data to ffmpeg (the goat)
     if (!closed) {
-      glReadPixels(0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE,
+      glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE,
                    pixels.data());
       fwrite(pixels.data(), 1, pixels.size(), fpipe);
     }
@@ -372,16 +395,6 @@ int main() {
   if (!closed) {
     pclose(fpipe);
   }
-  std::string i = "assets/out/" + name + ".gif";
-  std::string o = "assets/out/" + name + "_transparent.gif";
-  std::string cmd = "ffmpeg -y -i '" + i +
-                    "' "
-                    "-vf \"colorkey=0x00FF00:0.35:0.0,split[s0][s1];"
-                    "[s0]palettegen=reserve_transparent=1[p];"
-                    "[s1][p]paletteuse=alpha_threshold=10\" "
-                    "-loop 0 '" +
-                    o + "'";
-  std::system(cmd.c_str()); // convert to transparent gif
 
   glDeleteVertexArrays(1, &vao);
   glDeleteBuffers(1, &vbo);
