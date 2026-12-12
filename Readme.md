@@ -32,4 +32,4 @@
   
 </p>
 <br><br><br><br>
-<img width="800" height="800" alt="cr glb" src="https://github.com/user-attachments/assets/7479cfae-f813-4a5e-af58-6d68339297f5" />
+<img width="800" height="800" alt="cr glb" src="https://github.com/user-attachments/assets/e06cb5e4-8fba-4170-a940-92e7df477f72" />
