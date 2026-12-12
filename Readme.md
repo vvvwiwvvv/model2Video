@@ -7,3 +7,4 @@
     -cmake -B build<br>
     -cmake --build build</p>
   run model2Video in build/
+<img width="800" height="800" alt="okuu glb_transparent" src="https://github.com/user-attachments/assets/f70f6a98-cd3c-4aa7-b77c-c42860779470" />
