@@ -160,10 +160,11 @@ int main() {
   std::string command =
       "ffmpeg -y -f rawvideo -pixel_format rgb24 -video_size " +
       std::to_string(width) + "x" + std::to_string(height) +
-      " -framerate 60 -i - -vf vflip -c:v libx264 -crf 0 -preset ultrafast "
-      "-pix_fmt yuv444p "
+      " -framerate 60 -i - "
+      "-vf \"vflip,fps=30,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse\" "
+      "-loop 0 "
       "assets/out/" +
-      name + ".mp4";
+      name + ".gif";
 
   auto fpipe = popen(command.c_str(), "w");
 
@@ -361,7 +362,17 @@ int main() {
   if (!closed) {
     pclose(fpipe);
   }
+  std::string i = "assets/out/" + name + ".gif";
+  std::string o = "assets/out/" + name + "_transparent.gif";
+  std::string cmd = "ffmpeg -y -i '" + i +
+                    "' "
+                    "-vf \"colorkey=0x00FF00:0.35:0.0,split[s0][s1];"
+                    "[s0]palettegen=reserve_transparent=1[p];"
+                    "[s1][p]paletteuse=alpha_threshold=128\" "
+                    "-loop 0 '" +
+                    o + "'";
 
+  std::system(cmd.c_str());
   glDeleteVertexArrays(1, &vao);
   glDeleteBuffers(1, &vbo);
   glDeleteProgram(program);
