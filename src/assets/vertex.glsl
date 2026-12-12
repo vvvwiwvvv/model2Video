@@ -9,5 +9,4 @@ uniform mat4 mvp;
 void main() {
     gl_Position = mvp * vec4(aPos, 1.0);
     vTexCoord=aTexCoord;
-    vNormal=mat3(transpose(inverse(model)))*aNormal;
-}
+    vNormal = mat3(model)*aNormal;}

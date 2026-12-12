@@ -203,10 +203,12 @@ int main() {
       vert.Position = glm::vec3(xform * glm::vec4(pos, 1.0f));
       bmin = glm::min(bmin, vert.Position);
       bmax = glm::max(bmax, vert.Position);
-      vert.Normal = mesh->mNormals
-                        ? glm::vec3(mesh->mNormals[i].x, mesh->mNormals[i].y,
-                                    mesh->mNormals[i].z)
-                        : glm::vec3(0.0f, 1.0f, 0.0f);
+      vert.Normal =
+          mesh->mNormals
+              ? glm::normalize(nrmMat * glm::vec3(mesh->mNormals[i].x,
+                                                  mesh->mNormals[i].y,
+                                                  mesh->mNormals[i].z))
+              : glm::vec3(0.0f, 1.0f, 0.0f);
 
       vert.TexCoords = mesh->mTextureCoords[0]
                            ? glm::vec2(mesh->mTextureCoords[0][i].x,
@@ -300,6 +302,7 @@ int main() {
   GLuint mvpLoc = glGetUniformLocation(program, "mvp");
   clock.restart();
   bool closed = false;
+  std::vector<unsigned char> pixels(width * height * 3);
   // mian loop
   while (running) {
     while (const std::optional event = window.pollEvent()) {
@@ -311,7 +314,7 @@ int main() {
     float timeelapsed = clock.getElapsedTime().asSeconds();
     float angle = timeelapsed * speed;
 
-    glm::mat4 model = glm::rotate(glm::mat4(1.0f), timeelapsed, axis) *
+    glm::mat4 model = glm::rotate(glm::mat4(1.0f), angle, axis) *
                       glm::scale(glm::mat4(1.0f), glm::vec3(scaleAmount)) *
                       glm::translate(glm::mat4(1.0f), -center);
     if (glm::length(displacement) * timeelapsed > maxDisplacement ||
@@ -324,8 +327,7 @@ int main() {
       }
       clock.restart();
     }
-    if (angle > speed * 2.0f * glm::pi<float>() &&
-        glm::length(displacement) == 0) {
+    if (angle > 2.0f * glm::pi<float>() && glm::length(displacement) == 0) {
       // running = false;
       if (!closed) {
         pclose(fpipe);
@@ -347,7 +349,6 @@ int main() {
 
     glDrawElements(GL_TRIANGLES, index.size(), GL_UNSIGNED_INT, 0);
     glBindVertexArray(0);
-    std::vector<unsigned char> pixels(width * height * 3);
     if (!closed) {
       glReadPixels(0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE,
                    pixels.data());
@@ -360,7 +361,9 @@ int main() {
     pclose(fpipe);
   }
   // do some stuff to remove bg
-
+  // std::string cmd =
+  //     std::format("python3 assets/ascii.py assets/out/'{}'.mp4", name);
+  // std::system(cmd.c_str());
   glDeleteVertexArrays(1, &vao);
   glDeleteBuffers(1, &vbo);
   glDeleteProgram(program);
