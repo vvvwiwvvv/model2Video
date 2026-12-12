@@ -1,5 +1,5 @@
 <h1>model2Video</h1>
-<p>Converts a .glb model (with or without textures) into a transparent and opaque gif using sfml, opengl, and ffmpeg (Only tested on linux as i dont have windows, it may or may not work on windows)</p>
+<p>Converts a .glb model (with or without textures) into a transparent and opaque gif using sfml, opengl, and ffmpeg (Only tested on linux as i dont have windows, so it may or may not work)</p>
 <h2>How to build:</h2>
 <p>requirements: SFML, Assimp, OpenGL, GLM, and ffmpeg <br><br>
   Navigate to model2Video/<br>
@@ -21,14 +21,15 @@
    base model colour (colour if there is no texture)<br>
    light direction (where the light comes from)<br>
    background colour (...background colour)<br>
-   background opaity (how opaque the background is in the gif) <br>
+   opaque bg (1 for opaque, 0 for transparent) <br>
    window width<br>
    window height<br>
    minimum displacement (how close you can get before looping)<br>
-   maximum dispalcement (how far you can get before looping) <br>
+   maximum dispalacement (how far you can get before looping) <br>
+  output gif (1 for output gif, 0 for not)<br>
   
   
   
 </p>
 <br><br><br><br>
-<img width="800" height="800" alt="cr glb_transparent" src="https://github.com/user-attachments/assets/541826ef-8cdd-43fe-8809-db1cbaaab5ea" />
+<img width="800" height="800" alt="cr glb" src="https://github.com/user-attachments/assets/7479cfae-f813-4a5e-af58-6d68339297f5" />

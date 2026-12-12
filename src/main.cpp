@@ -115,7 +115,8 @@ int main() {
   float maxDisplacement = 30.0;
   float minDisplacement = 0.6;
   std::string name = "okuu.glb";
-  float opacity = 0.0f;
+  int trans = 0;
+  int render = 1;
 
   // input params
   ask(".glb model name [eg: okuu.glb]: ", name);
@@ -129,11 +130,12 @@ int main() {
   ask("Light direction [eg: 0.5 1.0 0.8]: ", lightdir.x, lightdir.y,
       lightdir.z);
   ask("Background Colour [eg: 0.0 0.0 0.0]: ", bgCol.x, bgCol.y, bgCol.z);
-  ask("Background opacity [eg: 0.0]: ", opacity);
+  ask("Opaque bg? [eg: 0]: ", trans);
   ask("Window width [eg: 800]: ", width);
   ask("Window height [eg: 800]: ", height);
   ask("Max displacement [eg: 30.0]: ", maxDisplacement);
   ask("Minimum displacement [eg: 0.6]: ", minDisplacement);
+  ask("Output gif? [eg: 1]: ", render);
 
   // window setup
   sf::ContextSettings settings{.depthBits = 24,
@@ -198,7 +200,8 @@ int main() {
   for (unsigned mi = 0; mi < object->mNumMaterials; mi++) {
     aiMaterial *mat = object->mMaterials[mi];
     aiString texPath;
-    if (mat->GetTexture(aiTextureType_DIFFUSE, 0, &texPath) != AI_SUCCESS) {
+    if (mat->GetTexture(aiTextureType_DIFFUSE, 0, &texPath) !=
+        AI_SUCCESS) { // if texture
       continue;
     }
     std::string texturePath = texPath.C_Str(); // convert c string
@@ -323,6 +326,8 @@ int main() {
       name + ".gif";
 
   auto fpipe = popen(command.c_str(), "w");
+  int fps = 60;
+  int frame = 0;
 
   // mian loop
   while (running) {
@@ -331,18 +336,25 @@ int main() {
         running = false;
     }
     // clear with bgcol
-    glClearColor(bgCol.r, bgCol.g, bgCol.b, 0.0f);
+    glClearColor(bgCol.r, bgCol.g, bgCol.b, static_cast<float>(trans));
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     // get time
-    float timeelapsed = clock.getElapsedTime().asSeconds();
+    float timeelapsed = static_cast<float>(frame) / static_cast<float>(fps);
+
     float angle = timeelapsed * speed;
+
     // check if too close/far or perfect loop (angle = intial angle)
+    // //todo make gif loop smoother for rotation
     if ((glm::length(displacement) * timeelapsed > maxDisplacement ||
          (glm::length(location + (displacement * timeelapsed)) <
           minDisplacement)) ||
-        (angle > 2.0f * glm::pi<float>() && glm::length(displacement) == 0)) {
+        ((angle >= 2.0f * glm::pi<float>()) &&
+         glm::length(displacement) == 0)) {
       // running = false;
-      if (!closed) {
+      frame = 0;
+      timeelapsed = 0.0f;
+      angle = 0.0f;
+      if (!closed and render == 1) {
         pclose(fpipe);
         closed = true;
       }
@@ -354,9 +366,9 @@ int main() {
                       glm::scale(glm::mat4(1.0f), glm::vec3(scaleAmount)) *
                       glm::translate(glm::mat4(1.0f), -center);
     // dispalcement
-    glm::mat4 view = glm::lookAt(location + (displacement * timeelapsed),
-                                 glm::vec3(0.0f, 0.0f, 0.0f),
-                                 glm::vec3(0.0f, 1.0f, opacity));
+    glm::mat4 view =
+        glm::lookAt(location + (displacement * timeelapsed),
+                    glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0));
     // fov
     glm::mat4 proj = glm::perspective(glm::radians(fov), aspect, 0.1f, 100.0f);
     // transforamtion
@@ -385,12 +397,13 @@ int main() {
     glBindVertexArray(0);
 
     // write pixel data to ffmpeg (the goat)
-    if (!closed) {
+    if (!closed and render == 1) {
       glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE,
                    pixels.data());
       fwrite(pixels.data(), 1, pixels.size(), fpipe);
     }
     window.display();
+    frame++;
   }
   if (!closed) {
     pclose(fpipe);
