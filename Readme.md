@@ -1,7 +1,10 @@
 <h1>model2Video</h1>
-<p>Converts a .glb model (with or without textures) into a transparent and opaque gif using sfml, opengl, and ffmpeg (Only tested on linux as i dont have windows, so it may or may not work)</p>
+<p>Converts a .glb model (with or without textures) into a transparent and opaque gif using sfml, opengl, and ffmpeg (Only tested on linux)</p>
 <h2>How to build:</h2>
-<p>requirements: SFML, Assimp, OpenGL, GLM, and ffmpeg <br><br>
+<p>requirements: SFML, Assimp, OpenGL, GLM, and ffmpeg <br>
+  Arch: sudo pacman -S --needed base-devel cmake sfml assimp glm libglvnd ffmpeg<br>
+  Ubuntu: sudo apt install -y build-essential cmake pkg-config libsfml-dev libassimp-dev libglm-dev libgl-dev ffmpeg <br><br>
+
   Navigate to model2Video/<br>
   run:<br>
     -cmake -B build<br>
