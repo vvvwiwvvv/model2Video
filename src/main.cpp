@@ -378,7 +378,7 @@ int main() {
                     "' "
                     "-vf \"colorkey=0x00FF00:0.35:0.0,split[s0][s1];"
                     "[s0]palettegen=reserve_transparent=1[p];"
-                    "[s1][p]paletteuse=alpha_threshold=128\" "
+                    "[s1][p]paletteuse=alpha_threshold=10\" "
                     "-loop 0 '" +
                     o + "'";
   std::system(cmd.c_str()); // convert to transparent gif
