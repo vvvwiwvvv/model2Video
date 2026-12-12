@@ -99,7 +99,7 @@ int main() {
   auto fov = 45.0f;
   auto lightdir = glm::vec3(0.5, 1.0, 0.8);
   auto basecol = glm::vec3(0.2, 0.2, 0.9);
-  auto bgCol = glm::vec3(0.0f, 0.0f, 0.0f);
+  auto bgCol = glm::vec3(0.0f, 1.0f, 0.0f);
   int width = 800;
   int height = 800;
   auto displacement = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -120,7 +120,7 @@ int main() {
   ask("Base model colour [eg: 0.2 0.6 1.0]: ", basecol.x, basecol.y, basecol.z);
   ask("Light direction [eg: 0.5 1.0 0.8]: ", lightdir.x, lightdir.y,
       lightdir.z);
-  ask("Greenscreen Colour [eg: 0.0 0.0 0.0]: ", bgCol.x, bgCol.y, bgCol.z);
+  ask("Background Colour [eg: 0.0 1.0 0.0]: ", bgCol.x, bgCol.y, bgCol.z);
   ask("Window width [eg: 800]: ", width);
   ask("Window height [eg: 800]: ", height);
   ask("Max displacement [eg: 30.0]: ", maxDisplacement);
@@ -160,7 +160,8 @@ int main() {
   std::string command =
       "ffmpeg -y -f rawvideo -pixel_format rgb24 -video_size " +
       std::to_string(width) + "x" + std::to_string(height) +
-      " -framerate 60 -i - -vf vflip -c:v libx264 -pix_fmt yuv420p "
+      " -framerate 60 -i - -vf vflip -c:v libx264 -crf 0 -preset ultrafast "
+      "-pix_fmt yuv444p "
       "assets/out/" +
       name + ".mp4";
 
@@ -360,10 +361,7 @@ int main() {
   if (!closed) {
     pclose(fpipe);
   }
-  // do some stuff to remove bg
-  // std::string cmd =
-  //     std::format("python3 assets/ascii.py assets/out/'{}'.mp4", name);
-  // std::system(cmd.c_str());
+
   glDeleteVertexArrays(1, &vao);
   glDeleteBuffers(1, &vbo);
   glDeleteProgram(program);
