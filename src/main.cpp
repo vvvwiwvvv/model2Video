@@ -99,10 +99,10 @@ int main() {
   auto fov = 45.0f;
   auto lightdir = glm::vec3(0.5, 1.0, 0.8);
   auto basecol = glm::vec3(0.2, 0.2, 0.9);
-  auto bgCol = glm::vec3(0.0f, 0.1f, 0.0f);
+  auto bgCol = glm::vec3(0.0f, 0.0f, 0.0f);
   int width = 800;
   int height = 800;
-  auto displacement = glm::vec3(0.0f, 0.0f, 0.1f);
+  auto displacement = glm::vec3(0.0f, 0.0f, 0.0f);
   float maxDisplacement = 30.0;
   float minDisplacement = 0.6;
 
@@ -110,12 +110,12 @@ int main() {
 
   // input params
 
-  ask("Model name [eg: okuu.glb]: ", name);
+  ask(".glb model name [eg: okuu.glb]: ", name);
   ask("Rotation speed [eg: 2.0]: ", speed);
   ask("Rotation axis [eg: 0.5 0.7 0.3]: ", axis.x, axis.y, axis.z);
   ask("FOV [eg: 45]: ", fov);
   ask("View offset [eg: 0.0 0.0 3.0]: ", location.x, location.y, location.z);
-  ask("Displacement per frame [eg: 0.0,0.0,0.01]: ", displacement.x,
+  ask("Displacement per frame [eg: 0.0 0.0 0.0]: ", displacement.x,
       displacement.y, displacement.z);
   ask("Base model colour [eg: 0.2 0.6 1.0]: ", basecol.x, basecol.y, basecol.z);
   ask("Light direction [eg: 0.5 1.0 0.8]: ", lightdir.x, lightdir.y,
@@ -324,11 +324,12 @@ int main() {
       }
       clock.restart();
     }
-    if (angle >= speed * 2.0f * glm::pi<float>() &&
+    if (angle > speed * 2.0f * glm::pi<float>() &&
         glm::length(displacement) == 0) {
       // running = false;
       if (!closed) {
         pclose(fpipe);
+
         closed = true;
       }
       clock.restart();
@@ -359,6 +360,7 @@ int main() {
     pclose(fpipe);
   }
   // do some stuff to remove bg
+
   glDeleteVertexArrays(1, &vao);
   glDeleteBuffers(1, &vbo);
   glDeleteProgram(program);
