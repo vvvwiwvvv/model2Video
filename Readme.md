@@ -9,24 +9,30 @@
   run model2Video in build/
 <h2>How to use</h2>
 <p>
+  Ensure that assets/ is next to the executable <br>
   Copy .glb file into assets/in/ <br>
-  Run model2Video <br><br>
-  Enter the following:<br><br>
-   model name (eg: cr.gbl)
-   rotation speed (can be negative) <br>
-   rotation axis (the axis where the object rotates around <br>
-   FOV (Leave blank for best results)<br>
-   view offset (how far the camera is position from the origin)<br>
-   displacement (how far you travel every frame)<br>
-   base model colour (colour if there is no texture)<br>
-   light direction (where the light comes from)<br>
-   background colour (...background colour)<br>
-   opaque bg (1 for opaque, 0 for transparent) <br>
-   window width<br>
-   window height<br>
-   minimum displacement (how close you can get before looping)<br>
-   maximum dispalacement (how far you can get before looping) <br>
-  output gif (1 for output gif, 0 for not)<br>
+  Run the executable <br><br>
+  Enter the following:
+  
+| Parameter | Description |
+| :--- | :--- |
+| model name  |(eg: okuu.gbl)|
+| rotation speed| (can be negative) |
+| rotation axis |(the axis where the object rotates around |
+| FOV |(Leave blank for best results)|
+| view offset |(how far the camera is positioned from the origin)|
+| displacement| (how far you travel every frame)|
+| base model colour |(colour if there is no texture)|
+| light direction |(where the light comes from)|
+| background colour| (...background colour)|
+| opaque bg |(1 for opaque, 0 for transparent) |
+| window width|width|
+| window height|height|
+| minimum displacement |(how close you can get before looping)|
+| maximum dispalacement| (how far you can get before looping) |
+| output gif |(1 for output gif, 0 for not)|
+  
+
   
   
   
