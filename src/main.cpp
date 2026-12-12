@@ -9,12 +9,15 @@
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
 #include <cstddef>
+#include <cstdint>
+#include <cstdio>
 #include <fstream>
 #include <functional>
 #include <glad/glad.h>
 #include <glm/ext/matrix_float4x4.hpp>
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/ext/vector_float3.hpp>
+#include <glm/geometric.hpp>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -87,6 +90,42 @@ template <typename... temp> bool ask(std::string prompt, temp &...target) {
 
 // main
 int main() {
+  // vars
+  bool running = true;
+  static sf::Clock clock;
+  auto axis = glm::vec3(0.5f, 0.7f, 0.3f);
+  float speed = 2.0f;
+  auto location = glm::vec3(0.0f, 0.0f, 3.0f);
+  auto fov = 45.0f;
+  auto lightdir = glm::vec3(0.5, 1.0, 0.8);
+  auto basecol = glm::vec3(0.2, 0.2, 0.9);
+  auto bgCol = glm::vec3(0.0f, 0.1f, 0.0f);
+  int width = 800;
+  int height = 800;
+  auto displacement = glm::vec3(0.0f, 0.0f, 0.1f);
+  float maxDisplacement = 30.0;
+  float minDisplacement = 0.6;
+
+  std::string name = "okuu.glb";
+
+  // input params
+
+  ask("Model name [eg: okuu.glb]: ", name);
+  ask("Rotation speed [eg: 2.0]: ", speed);
+  ask("Rotation axis [eg: 0.5 0.7 0.3]: ", axis.x, axis.y, axis.z);
+  ask("FOV [eg: 45]: ", fov);
+  ask("View offset [eg: 0.0 0.0 3.0]: ", location.x, location.y, location.z);
+  ask("Displacement per frame [eg: 0.0,0.0,0.01]: ", displacement.x,
+      displacement.y, displacement.z);
+  ask("Base model colour [eg: 0.2 0.6 1.0]: ", basecol.x, basecol.y, basecol.z);
+  ask("Light direction [eg: 0.5 1.0 0.8]: ", lightdir.x, lightdir.y,
+      lightdir.z);
+  ask("Greenscreen Colour [eg: 0.0 0.0 0.0]: ", bgCol.x, bgCol.y, bgCol.z);
+  ask("Window width [eg: 800]: ", width);
+  ask("Window height [eg: 800]: ", height);
+  ask("Max displacement [eg: 30.0]: ", maxDisplacement);
+  ask("Minimum displacement [eg: 0.6]: ", minDisplacement);
+
   // window setup
   sf::ContextSettings settings{.depthBits = 24,
                                .stencilBits = 8,
@@ -94,35 +133,14 @@ int main() {
                                .majorVersion = 4,
                                .minorVersion = 6,
                                .attributeFlags = sf::ContextSettings::Core};
-  sf::Window window(sf::VideoMode({800, 800}), "3D renderer",
-                    sf::Style::Default, sf::State::Windowed, settings);
+  sf::Window window(sf::VideoMode({static_cast<uint32_t>(width),
+                                   static_cast<uint32_t>(height)}),
+                    "3D renderer", sf::Style::Default, sf::State::Windowed,
+                    settings);
   window.setVerticalSyncEnabled(true);
-  // vars
-  bool running = true;
-  static sf::Clock clock;
   auto size = window.getSize();
   float aspect = static_cast<float>(size.x) / static_cast<float>(size.y);
-  auto axis = glm::vec3(0.5f, 0.7f, 0.3f);
-  float speed = 2;
-  auto location = glm::vec3(0.0f, 0.0f, 3.0f);
-  auto fov = 45.0f;
-  auto lightdir = glm::vec3(0.5, 1.0, 0.8);
-  auto basecol = glm::vec3(0.2, 0.6, 1.0);
-  auto bgCol = glm::vec3(0.2f, 0.2f, 0.3f);
 
-  std::string name = "okuu.glb";
-
-  // input params
-
-  ask("Model name [eg: okuu.glb]: ", name);
-  ask("Speed [eg: 2.0]: ", speed);
-  ask("FOV [eg: 45]: ", fov);
-  ask("Axis offset [eg: 0.5 0.7 0.3]: ", axis.x, axis.y, axis.z);
-  ask("View offset [eg: 0.0 0.0 3.0]: ", location.x, location.y, location.z);
-  ask("Base colour [eg: 0.2 0.6 1.0]: ", basecol.x, basecol.y, basecol.z);
-  ask("Light direction [eg: 0.5 1.0 0.8]: ", lightdir.x, lightdir.y,
-      lightdir.z);
-  ask("Background Colour [eg: 0.0 0.0 0.0]: ", bgCol.x, bgCol.y, bgCol.z);
   // opengl setup
   if (!gladLoadGL()) {
     std::cerr << "Failed to initialize GLAD\n";
@@ -137,6 +155,16 @@ int main() {
     std::cerr << "shaders not found\n";
     return -1;
   }
+
+  // ffmpreg
+  std::string command =
+      "ffmpeg -y -f rawvideo -pixel_format rgb24 -video_size " +
+      std::to_string(width) + "x" + std::to_string(height) +
+      " -framerate 60 -i - -vf vflip -c:v libx264 -pix_fmt yuv420p "
+      "assets/out/" +
+      name + ".mp4";
+
+  auto fpipe = popen(command.c_str(), "w");
 
   // 3d model loader w assimp
   Assimp::Importer importer;
@@ -201,7 +229,8 @@ int main() {
       object->mMaterials[object->mMeshes[0]->mMaterialIndex]; // not entirely
                                                               // suree what this
                                                               // does ngl
-  aiString texPath;                                           // :robot:
+
+  aiString texPath; // :robot:
   if (texMaterial->GetTexture(aiTextureType_DIFFUSE, 0, &texPath) ==
       AI_SUCCESS) {
     std::string texturePath = texPath.C_Str(); // convert to c string
@@ -269,7 +298,8 @@ int main() {
               textureID != 0); // NEW
   GLuint modelLoc = glGetUniformLocation(program, "model");
   GLuint mvpLoc = glGetUniformLocation(program, "mvp");
-
+  clock.restart();
+  bool closed = false;
   // mian loop
   while (running) {
     while (const std::optional event = window.pollEvent()) {
@@ -278,13 +308,34 @@ int main() {
     }
     glClearColor(bgCol.r, bgCol.g, bgCol.b, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    float angle = clock.getElapsedTime().asSeconds() * speed;
+    float timeelapsed = clock.getElapsedTime().asSeconds();
+    float angle = timeelapsed * speed;
 
-    glm::mat4 model = glm::rotate(glm::mat4(1.0f), angle, axis) *
+    glm::mat4 model = glm::rotate(glm::mat4(1.0f), timeelapsed, axis) *
                       glm::scale(glm::mat4(1.0f), glm::vec3(scaleAmount)) *
                       glm::translate(glm::mat4(1.0f), -center);
-    glm::mat4 view = glm::lookAt(location, glm::vec3(0.0f, 0.0f, 0.0f),
-                                 glm::vec3(0.0f, 1.0f, 0.0f));
+    if (glm::length(displacement) * timeelapsed > maxDisplacement ||
+        (glm::length(location + (displacement * timeelapsed)) <
+         minDisplacement)) {
+      // running = false;
+      if (!closed) {
+        pclose(fpipe);
+        closed = true;
+      }
+      clock.restart();
+    }
+    if (angle >= speed * 2.0f * glm::pi<float>() &&
+        glm::length(displacement) == 0) {
+      // running = false;
+      if (!closed) {
+        pclose(fpipe);
+        closed = true;
+      }
+      clock.restart();
+    }
+    glm::mat4 view =
+        glm::lookAt(location + (displacement * timeelapsed),
+                    glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
     glm::mat4 proj = glm::perspective(glm::radians(fov), aspect, 0.1f, 100.0f);
     glm::mat4 mvp = proj * view * model;
     glUseProgram(program);
@@ -295,8 +346,19 @@ int main() {
 
     glDrawElements(GL_TRIANGLES, index.size(), GL_UNSIGNED_INT, 0);
     glBindVertexArray(0);
+    std::vector<unsigned char> pixels(width * height * 3);
+    if (!closed) {
+      glReadPixels(0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE,
+                   pixels.data());
+      fwrite(pixels.data(), 1, pixels.size(), fpipe);
+    } // write pixel data to ffmpeg (the goat)
+      //
     window.display();
   }
+  if (!closed) {
+    pclose(fpipe);
+  }
+  // do some stuff to remove bg
   glDeleteVertexArrays(1, &vao);
   glDeleteBuffers(1, &vbo);
   glDeleteProgram(program);
