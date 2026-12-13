@@ -85,7 +85,7 @@ struct Vertex {
 // template function for defaults and asking user for params
 template <typename... temp>
 void ask(std::string prompt, temp &...target) { // typename- multiple params
-  std::cout << prompt;
+  std::cout << R"(|/\/\|)" << prompt;
   std::string line;
   std::getline(std::cin, line);
   std::istringstream ss(line);
@@ -116,7 +116,9 @@ int main() {
   float lighten = 0.0;
   float contrast = 1.0;
 
-  // input params
+  // input params using that template function (so no need to cast each one)
+  std::cout << "|----Enter Model values - Leave blank to use defaults---|"
+            << std::endl;
   ask(".glb model name [eg: okuu.glb]: ", name);
   ask("Rotation speed [eg: 2.0]: ", speed);
   ask("Rotation axis [eg: 0.5 0.7 0.3]: ", axis.x, axis.y, axis.z);
@@ -170,18 +172,22 @@ int main() {
       "assets/in/" + name, aiProcess_Triangulate | aiProcess_GenSmoothNormals |
                                aiProcess_JoinIdenticalVertices);
 
-  // so all meshes keep relative transform (i how this works :D)
+  // so all meshes keep relative transform
   std::vector<glm::mat4> meshTransforms(object->mNumMeshes,
                                         glm::mat4(1.0f)); // placehold
   std::vector<const aiNode *> nodes = {object->mRootNode};
   std::vector<glm::mat4> transforms = {
       glm::transpose(glm::make_mat4(&object->mRootNode->mTransformation.a1))};
+  // loop over nodes
   for (int i = 0; i < nodes.size(); i++) {
     const aiNode *node = nodes[i];
     const glm::mat4 world = transforms[i];
+
+    // meshes in node
     for (int m = 0; m < node->mNumMeshes; m++) {
       meshTransforms[node->mMeshes[m]] = world;
     }
+
     for (int child = 0; child < node->mNumChildren; child++) {
       const aiNode *c = node->mChildren[child];
       nodes.push_back(c);
@@ -192,11 +198,13 @@ int main() {
   std::vector<Vertex> vertices;
   std::vector<unsigned int> index;
 
-  std::vector<int> meshIndex; // for multipole textures
+  // for multiple textures
+  std::vector<int> meshIndex;
   std::vector<unsigned> meshTexture;
 
+  // min and max sizes for scaling down
   glm::vec3 bmin(FLT_MAX);
-  glm::vec3 bmax(-FLT_MAX); // min and max sizes for scaling down
+  glm::vec3 bmax(-FLT_MAX);
   std::vector<GLuint> materialTextures(object->mNumMaterials, 0);
 
   for (unsigned mi = 0; mi < object->mNumMaterials; mi++) {
@@ -215,7 +223,7 @@ int main() {
     } else {
       valid = img.loadFromFile("assets/in/" + texturePath); // proably wont work
     }
-    if (valid) {            // see if atleast one method worked
+    if (valid) {            // see if atleast one method works
       img.flipVertically(); // otherwise it becomes evil
       GLuint tex;
       glGenTextures(1, &tex);
@@ -225,7 +233,6 @@ int main() {
       glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, img.getSize().x, img.getSize().y,
                    0, GL_RGBA, GL_UNSIGNED_BYTE, img.getPixelsPtr());
       glGenerateMipmap(GL_TEXTURE_2D);
-
       materialTextures[mi] = tex;
     }
   }
@@ -235,8 +242,9 @@ int main() {
     meshIndex.push_back((int)index.size());
     const aiMesh *mesh = object->mMeshes[m];
     int base = static_cast<unsigned int>(vertices.size());
-    glm::mat4 xform =
-        meshTransforms[m]; // use transforms for relative positions
+
+    // use transforms for relative positions
+    glm::mat4 xform = meshTransforms[m];
     glm::mat3 nrmMat = glm::inverseTranspose(glm::mat3(xform));
 
     // loop over vertices
@@ -258,7 +266,6 @@ int main() {
                            ? glm::vec2(mesh->mTextureCoords[0][i].x,
                                        mesh->mTextureCoords[0][i].y)
                            : glm::vec2(0.0f);
-
       // add to vertices list
       vertices.push_back(vert);
     }
@@ -269,11 +276,10 @@ int main() {
         index.push_back(base + face.mIndices[j]);
       }
     }
-
     meshTexture.push_back(materialTextures[mesh->mMaterialIndex]);
   }
 
-  // get center and scale amounts for zoom and stuff
+  // get center and scale amounts for scale and look
   glm::vec3 center = (bmin + bmax) * 0.5f;
   float scaleAmount =
       2.0f / std::max({(bmax - bmin).x, (bmax - bmin).y, (bmax - bmin).z});
@@ -311,10 +317,10 @@ int main() {
   GLuint modelLoc = glGetUniformLocation(program, "model");
   GLuint mvpLoc = glGetUniformLocation(program, "mvp");
   GLint hasTextureLoc = glGetUniformLocation(program, "hasTexture");
-  clock.restart();
+
   bool closed = false;                                   // ffmpeg stream closed
   std::vector<unsigned char> pixels(width * height * 4); // pixels list
-                                                         //
+
   //"""" is due to nvim wrapping
   //  ffmpreg
   std::string command =
@@ -340,16 +346,16 @@ int main() {
       if (event->is<sf::Event::Closed>())
         running = false;
     }
-    // clear with bgcol
+
+    // clear with bgcol (cosmetic unless bg is set to opaque)
     glClearColor(bgCol.r, bgCol.g, bgCol.b, static_cast<float>(trans));
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    // get time
-    float timeelapsed = static_cast<float>(frame) / static_cast<float>(fps);
 
+    // get frame
+    float timeelapsed = static_cast<float>(frame) / static_cast<float>(fps);
     float angle = timeelapsed * speed;
 
     // check if too close/far or perfect loop (angle = intial angle)
-    // //todo make gif loop smoother for rotation
     if ((glm::length(displacement) * timeelapsed > maxDisplacement ||
          (glm::length(location + (displacement * timeelapsed)) <
           minDisplacement)) ||
@@ -363,7 +369,6 @@ int main() {
         pclose(fpipe);
         closed = true;
       }
-      clock.restart();
     }
 
     // rotation
@@ -381,10 +386,9 @@ int main() {
     glUseProgram(program);
     glUniformMatrix4fv(mvpLoc, 1, GL_FALSE, glm::value_ptr(mvp));
     glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
-
     glBindVertexArray(vao);
-    // draw triangles
-    //
+
+    // draw triangles in every mesh
     for (int m = 0; m < meshIndex.size(); m++) {
       int f = meshIndex[m];
       int l;
@@ -393,7 +397,6 @@ int main() {
       } else {
         l = index.size();
       }
-
       glBindTexture(GL_TEXTURE_2D, meshTexture[m]);
       glUniform1i(hasTextureLoc, meshTexture[m] != 0);
       glDrawElements(GL_TRIANGLES, l - f, GL_UNSIGNED_INT,
@@ -410,10 +413,12 @@ int main() {
     window.display();
     frame++;
   }
+  // close ffmpeg if program halted prematurely
   if (!closed) {
     pclose(fpipe);
   }
 
+  // free buffers and shaders
   glDeleteVertexArrays(1, &vao);
   glDeleteBuffers(1, &vbo);
   glDeleteProgram(program);
