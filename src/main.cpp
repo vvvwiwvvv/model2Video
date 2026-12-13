@@ -83,16 +83,14 @@ struct Vertex {
 };
 
 // template function for defaults and asking user for params
-template <typename... temp> void ask(std::string prompt, temp &...target) {
+template <typename... temp>
+void ask(std::string prompt, temp &...target) { // typename- multiple params
   std::cout << prompt;
   std::string line;
-  if (!std::getline(std::cin, line)) {
-    return;
-  }
+  std::getline(std::cin, line);
   std::istringstream ss(line);
-  if (line.empty())
-    return;
-  ((ss >> target), ...); // input to vars
+  if (!line.empty())
+    ((ss >> target), ...); // input to vars
 }
 
 // main
@@ -320,7 +318,7 @@ int main() {
       std::to_string(width) + "x" + std::to_string(height) +
       " -framerate 60 -i - -vf "
       "\"vflip,fps=30,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse\" "
-      "-loop 0 assets/out/" +
+      "assets/out/" +
       name + ".gif";
 
   auto fpipe = popen(command.c_str(), "w");
