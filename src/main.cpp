@@ -113,6 +113,8 @@ int main() {
   std::string name = "okuu.glb";
   int trans = 0;
   int render = 1;
+  float lighten = 0.0;
+  float contrast = 1.0;
 
   // input params
   ask(".glb model name [eg: okuu.glb]: ", name);
@@ -124,6 +126,8 @@ int main() {
       displacement.z);
   ask("Base model colour [eg: 0.2 0.6 1.0]: ", basecol.x, basecol.y, basecol.z);
   ask("Light offset [eg: 0.5 1.0 0.8]: ", lightdir.x, lightdir.y, lightdir.z);
+  ask("Lighten amount [eg: 0.0]: ", lighten);
+  ask("Contrast amount [eg: 1.0]: ", contrast);
   ask("Background Colour [eg: 0.0 0.0 0.0]: ", bgCol.x, bgCol.y, bgCol.z);
   ask("Opaque background in gif? [eg: 0]: ", trans);
   ask("Window width [eg: 800]: ", width);
@@ -317,7 +321,12 @@ int main() {
       "ffmpeg -y -f rawvideo -pixel_format rgba -video_size " +
       std::to_string(width) + "x" + std::to_string(height) +
       " -framerate 60 -i - -vf "
-      "\"vflip,fps=30,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse\" "
+      "\"vflip,fps=30,eq=contrast=" +
+      std::to_string(contrast) + ":brightness=" + std::to_string(lighten) +
+      ","
+      "split[s0][s1];"
+      "[s0]palettegen=reserve_transparent=1[p];"
+      "[s1][p]paletteuse=alpha_threshold=128\" "
       "assets/out/" +
       name + ".gif";
 
