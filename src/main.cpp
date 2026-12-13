@@ -12,7 +12,6 @@
 #include <cstdint>
 #include <cstdio>
 #include <fstream>
-#include <functional>
 #include <glad/glad.h>
 #include <glm/ext/matrix_float4x4.hpp>
 #include <glm/ext/matrix_transform.hpp>
@@ -22,10 +21,10 @@
 #include <glm/gtc/matrix_inverse.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <glm/matrix.hpp>
 #include <iostream>
 #include <sstream>
 #include <string>
-#include <unordered_map>
 #include <vector>
 // for windows (may or may not work i dont have windows)
 #ifdef _WIN32
@@ -84,17 +83,16 @@ struct Vertex {
 };
 
 // template function for defaults and asking user for params
-template <typename... temp> bool ask(std::string prompt, temp &...target) {
+template <typename... temp> void ask(std::string prompt, temp &...target) {
   std::cout << prompt;
   std::string line;
   if (!std::getline(std::cin, line)) {
-    return false;
+    return;
   }
   std::istringstream ss(line);
   if (line.empty())
-    return false;
+    return;
   ((ss >> target), ...); // input to vars
-  return true;
 }
 
 // main
@@ -124,13 +122,12 @@ int main() {
   ask("Rotation axis [eg: 0.5 0.7 0.3]: ", axis.x, axis.y, axis.z);
   ask("FOV [eg: 45]: ", fov);
   ask("View offset [eg: 0.0 0.0 3.0]: ", location.x, location.y, location.z);
-  ask("Displacement per frame [eg: 0.0 0.0 0.0]: ", displacement.x,
-      displacement.y, displacement.z);
+  ask("Offset per frame [eg: 0.0 0.0 0.0]: ", displacement.x, displacement.y,
+      displacement.z);
   ask("Base model colour [eg: 0.2 0.6 1.0]: ", basecol.x, basecol.y, basecol.z);
-  ask("Light direction [eg: 0.5 1.0 0.8]: ", lightdir.x, lightdir.y,
-      lightdir.z);
+  ask("Light offset [eg: 0.5 1.0 0.8]: ", lightdir.x, lightdir.y, lightdir.z);
   ask("Background Colour [eg: 0.0 0.0 0.0]: ", bgCol.x, bgCol.y, bgCol.z);
-  ask("Opaque bg? [eg: 0]: ", trans);
+  ask("Opaque background in gif? [eg: 0]: ", trans);
   ask("Window width [eg: 800]: ", width);
   ask("Window height [eg: 800]: ", height);
   ask("Max displacement [eg: 30.0]: ", maxDisplacement);
@@ -157,10 +154,7 @@ int main() {
     std::cerr << "Failed to initialize GLAD\n";
     return -1;
   }
-  std::cout << "opengl " << glGetString(GL_VERSION) << '\n'; // test
-
   glEnable(GL_DEPTH_TEST);
-  glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
   GLuint program =
       createShaderProgram("assets/vertex.glsl", "assets/fragment.glsl");
   if (program == 0) {
@@ -174,19 +168,25 @@ int main() {
       "assets/in/" + name, aiProcess_Triangulate | aiProcess_GenSmoothNormals |
                                aiProcess_JoinIdenticalVertices);
 
-  // so all meshes keep relative transform (idk how this works)
-  std::unordered_map<unsigned int, glm::mat4> meshTransforms;
-  std::function<void(const aiNode *, const glm::mat4 &)> walk =
-      [&](const aiNode *node, const glm::mat4 &parent) {
-        glm::mat4 local =
-            glm::transpose(glm::make_mat4(&node->mTransformation.a1));
-        glm::mat4 world = parent * local;
-        for (unsigned int i = 0; i < node->mNumMeshes; ++i)
-          meshTransforms[node->mMeshes[i]] = world;
-        for (unsigned int i = 0; i < node->mNumChildren; ++i)
-          walk(node->mChildren[i], world);
-      };
-  walk(object->mRootNode, glm::mat4(1.0f));
+  // so all meshes keep relative transform (i how this works :D)
+  std::vector<glm::mat4> meshTransforms(object->mNumMeshes,
+                                        glm::mat4(1.0f)); // placehold
+  std::vector<const aiNode *> nodes = {object->mRootNode};
+  std::vector<glm::mat4> transforms = {
+      glm::transpose(glm::make_mat4(&object->mRootNode->mTransformation.a1))};
+  for (int i = 0; i < nodes.size(); i++) {
+    const aiNode *node = nodes[i];
+    const glm::mat4 world = transforms[i];
+    for (int m = 0; m < node->mNumMeshes; m++) {
+      meshTransforms[node->mMeshes[m]] = world;
+    }
+    for (int child = 0; child < node->mNumChildren; child++) {
+      const aiNode *c = node->mChildren[child];
+      nodes.push_back(c);
+      transforms.push_back(
+          world * glm::transpose(glm::make_mat4(&c->mTransformation.a1)));
+    }
+  }
   std::vector<Vertex> vertices;
   std::vector<unsigned int> index;
 
@@ -234,9 +234,7 @@ int main() {
     const aiMesh *mesh = object->mMeshes[m];
     int base = static_cast<unsigned int>(vertices.size());
     glm::mat4 xform =
-        meshTransforms.count(m)
-            ? meshTransforms[m]
-            : glm::mat4(1.0f); // use transforms for relative positions
+        meshTransforms[m]; // use transforms for relative positions
     glm::mat3 nrmMat = glm::inverseTranspose(glm::mat3(xform));
 
     // loop over vertices
