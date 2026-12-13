@@ -1,3 +1,4 @@
+
 <h1>model2Video</h1>
 <p>Converts a .glb model (with or without textures) into a transparent and opaque gif using sfml, opengl, and ffmpeg (Only tested on linux)</p>
 <h2>How to build:</h2>
@@ -12,7 +13,7 @@
   run model2Video in build/
 <h2>How to use</h2>
 <p>
-  Ensure that assets/ is next to the executable <br>
+  Ensure that assets/ is next to the executable in a terminal<br>
   Copy .glb file into assets/in/ <br>
   Run the executable <br><br>
   Enter the following:
@@ -42,3 +43,4 @@
 </p>
 <br><br><br><br>
 <img width="800" height="800" alt="cr glb" src="https://github.com/user-attachments/assets/e06cb5e4-8fba-4170-a940-92e7df477f72" />
+
