@@ -362,11 +362,13 @@ int main() {
                   .getString()
                   .toAnsiString(); // holy nest something abt deprecated
 
+          // backspace -> pop back
           if (character == 8) {
             if (!value.empty()) {
               value.pop_back();
               options[selectedOption].t[selectedBox].setString(value);
             }
+            // enter -> convert and apply
           } else if (character == 13) {
             if (options[selectedOption].type == 'i') {
 
@@ -380,6 +382,8 @@ int main() {
             }
             selectedBox = -1;
             selectedOption = -1;
+
+            // enter text
           } else {
             value = value + static_cast<char>(character);
             options[selectedOption].t[selectedBox].setString(value);
