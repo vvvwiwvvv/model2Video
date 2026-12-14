@@ -13,28 +13,33 @@
   run model2Video in build/
 <h2>How to use</h2>
 <p>
-  Ensure that assets/ is next to the executable in a terminal<br>
+  Ensure that assets/ is next to the executable<br>
   Copy .glb file into assets/in/ <br>
   Run the executable <br><br>
-  Enter the following:
+
+  Select model <br>
+  Click to focus text box <br>
+  !Enter! to confirm text <br>
+  Press run or change the following:
   
 | Parameter | Description |
 | :--- | :--- |
-| model name  |(eg: okuu.gbl)|
-| rotation speed| (can be negative) |
-| rotation axis |(the axis where the object rotates around |
+| rotation speed| (Can be negative) |
+| rotation axis |(The axis where the object rotates around |
 | FOV |(Leave blank for best results)|
-| view offset |(how far the camera is positioned from the origin)|
-| displacement| (how far you travel every frame)|
-| base model colour |(colour if there is no texture)|
-| light direction |(where the light comes from)|
-| background colour| (...background colour)|
-| opaque bg |(1 for opaque, 0 for transparent) |
-| window width|width|
-| window height|height|
-| minimum displacement |(how close you can get before looping)|
-| maximum dispalacement| (how far you can get before looping) |
-| output gif |(1 for output gif, 0 for not)|
+| View Offset |(How far the camera is positioned from the origin)|
+| Offset per Frame| (How far the camera travels every frame)|
+| Base Model Colour |(Colour of the model if there is no texture)|
+| Light Offset |(Where the light comes from)|
+| Lighten Amount |(How much to brighten the Gif)|
+| Contrast Amount |(How much to contrast the Gif)|
+| Background Colour| (...Background colour)|
+| Opaque BG |(Whether the BG is opaque in the Gif) |
+| Window Width|Width|
+| Window Height|Height|
+| Maximum Displacement |(How close you can get before looping)|
+| Minimum Displacement| (How far you can get before looping) |
+| Output Gif |(Output a Gif)|
   
 
   

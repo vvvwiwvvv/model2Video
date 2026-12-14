@@ -528,8 +528,9 @@ int main() {
   for (unsigned mi = 0; mi < object->mNumMaterials; mi++) {
     aiMaterial *mat = object->mMaterials[mi];
     aiString texPath;
-    if (mat->GetTexture(aiTextureType_DIFFUSE, 0, &texPath) !=
-        AI_SUCCESS) { // if texture
+    if (mat->GetTexture(aiTextureType_BASE_COLOR, 0, &texPath) != AI_SUCCESS &&
+        mat->GetTexture(aiTextureType_DIFFUSE, 0, &texPath) !=
+            AI_SUCCESS) { // if texture
       continue;
     }
     std::string texturePath = texPath.C_Str(); // convert c string
@@ -538,8 +539,9 @@ int main() {
     if (!texturePath.empty() and texturePath[0] == '*') {
       auto *t = object->mTextures[std::stoi(texturePath.substr(1))];
       valid = img.loadFromMemory(t->pcData, t->mWidth);
+      std::cout << "success" << std::endl;
     } else {
-      std::cout << "assets/in/" + texturePath << std::endl;
+      std::cout << "assets/in/" + texturePath << "NOTFOUND" << std::endl;
       valid = img.loadFromFile("assets/in/" + texturePath); // proably wont work
     }
     if (valid) {            // see if atleast one method works
