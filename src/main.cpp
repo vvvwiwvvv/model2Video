@@ -92,19 +92,23 @@ struct Vertex {
 
 sf::Font font("assets/VCR_OSD_MONO.ttf");
 
+// the gui genuinely took as much time as the renderer
+// struct for the gui buttons
 struct option {
-  int btnNo;
+  int btnNo;                        // no of buttons
   sf::Text prompt = sf::Text(font); // text
-  char type;
-  float *fptr[3]; // float pointer
-  int *iptr;      // int pointer
+  char type;                        // type (for bool check etc)
+  float *fptr[3];                   // float pointer
+  int *iptr;                        // int pointer
   sf::Text t[3] = {sf::Text(font), sf::Text(font), sf::Text(font)}; // texts
   sf::RectangleShape shape; // box itself
   sf::RectangleShape c[3];  // field box
 };
 
+// stores buttons
 std::vector<option> options;
 
+// various button types "contructors"
 void btnBool(std::string prompt, int *ptr) {
   option o;
   o.btnNo = 0;
@@ -163,16 +167,17 @@ int main() {
   sf::Color colhover(100, 100, 100, 255);
   sf::RenderWindow windowpre(sf::VideoMode({800, 800}), "Setup",
                              sf::Style::Titlebar | sf::Style::Close);
-  windowpre.clear(sf::Color::Black);
-  windowpre.display();
-  windowpre.setMaximumSize(sf::Vector2u{800, 800});
-  windowpre.setMinimumSize(sf::Vector2u{800, 800});
-
   std::vector<std::string> glbs;
   std::vector<sf::RectangleShape> glbrects;
   std::vector<sf::Text> glbtext;
   float border = 5.f;
 
+  windowpre.clear(sf::Color::Black);
+  windowpre.display();
+  windowpre.setMaximumSize(sf::Vector2u{800, 800});
+  windowpre.setMinimumSize(sf::Vector2u{800, 800});
+
+  // get all files in directory and display
   for (const auto &entry : std::filesystem::directory_iterator(
            std::string(std::filesystem::current_path()) +
            std::string("/assets/in/"))) {
@@ -180,8 +185,10 @@ int main() {
     glbrects.push_back(sf::RectangleShape({600, 0}));
     glbtext.push_back(sf::Text(font, entry.path().filename().string(), 0));
   }
+
   float rat = (800 / static_cast<float>(glbs.size()));
 
+  // init glb renderables
   for (int i = 0; i < glbs.size(); i++) {
     sf::Vector2f pos = {border, border + i * rat};
     glbrects[i].setPosition(pos);
@@ -197,6 +204,7 @@ int main() {
     glbrects[i].setOutlineThickness(border);
   }
 
+  // vars
   auto axis = glm::vec3(0.5f, 0.7f, 0.3f);
   float speed = 2.0f;
   auto location = glm::vec3(0.0f, 0.0f, 3.0f);
@@ -215,6 +223,7 @@ int main() {
   float lighten = 0.0;
   float contrast = 1.0;
 
+  // add all buttons
   btnFloat("Rotation Speed", &speed);
   btnVec("Rotation Axis", &axis);
   btnFloat("FOV", &fov);
@@ -234,8 +243,10 @@ int main() {
   btnBool("Output gif", &render);
   startBtn();
 
+  // ratio
   rat = 800.f / options.size();
 
+  // init option renderables
   for (int i = 0; i < options.size(); i++) {
     sf::Vector2f pos = {border, border + i * rat};
     options[i].shape.setPosition(pos);
@@ -262,6 +273,7 @@ int main() {
     }
   }
 
+  // model choosing gameloop
   while (running) {
     windowpre.clear(sf::Color::Black);
     while (const std::optional event = windowpre.pollEvent()) {
@@ -269,7 +281,7 @@ int main() {
         running = false;
       }
       if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
-
+        // math instead of bounding so clampable
         float pos = static_cast<float>(sf::Mouse::getPosition(windowpre).y);
         int option = std::clamp(static_cast<int>(pos / 800 * glbs.size()), 0,
                                 static_cast<int>(glbs.size() - 1));
@@ -279,7 +291,7 @@ int main() {
         running = false;
       }
     }
-
+    // render buttons
     for (int rect = 0; rect < glbrects.size(); rect++) {
       if (std::clamp(static_cast<int>(static_cast<float>(
                                           sf::Mouse::getPosition(windowpre).y) /
@@ -301,41 +313,82 @@ int main() {
 
   running = true;
 
+  // set to -1 for unset
   int selectedBox = 1;
   int selectedOption = 1;
 
+  // options gameloop
   while (running) {
     sf::Vector2f mousePos =
         windowpre.mapPixelToCoords(sf::Mouse::getPosition(windowpre));
     windowpre.clear(sf::Color::Black);
+
     while (const std::optional event = windowpre.pollEvent()) {
       if (event->is<sf::Event::Closed>()) {
         windowpre.close();
         running = false;
       }
-      if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
-        sf::Vector2f mpos =
-            windowpre.mapPixelToCoords(sf::Mouse::getPosition(windowpre));
-        selectedBox = -1;
-        selectedOption = -1;
-        for (int i = 0; i < options.size(); i++) {
-          if (options[i].shape.getGlobalBounds().contains(mousePos)) {
-            if (options[i].type == 'b') {
-              *options[i].iptr = !(*options[i].iptr);
-            } else if (options[i].type == 's') {
-              running = false;
+      // select button / flip boolean button / start render / type into selected
+      if (const auto *mouseBtn =
+              event->getIf<sf::Event::MouseButtonPressed>()) {
+        if (mouseBtn->button == sf::Mouse::Button::Left) {
+          sf::Vector2f mpos =
+              windowpre.mapPixelToCoords(sf::Mouse::getPosition(windowpre));
+          selectedBox = -1;
+          selectedOption = -1;
+          for (int i = 0; i < options.size(); i++) {
+            if (options[i].shape.getGlobalBounds().contains(mousePos)) {
+              if (options[i].type == 'b') {
+                *options[i].iptr = !(*options[i].iptr);
+              } else if (options[i].type == 's') {
+                running = false;
+              }
+            }
+            for (int j = 0; j < options[i].btnNo; j++) {
+              if (options[i].c[j].getGlobalBounds().contains(mousePos)) {
+                selectedOption = i;
+                selectedBox = j;
+              }
             }
           }
-          for (int j = 0; j < options[i].btnNo; j++) {
-            if (options[i].c[j].getGlobalBounds().contains(mousePos)) {
-              selectedOption = i;
-              selectedBox = j;
+        }
+      }
+      if (selectedOption != -1 && selectedBox != -1) {
+        if (const auto *textEvent = event->getIf<sf::Event::TextEntered>()) {
+          auto character = textEvent->unicode;
+          std::string value =
+              options[selectedOption]
+                  .t[selectedBox]
+                  .getString()
+                  .toAnsiString(); // holy nest something abt deprecated
+
+          if (character == 8) {
+            if (!value.empty()) {
+              value.pop_back();
+              options[selectedOption].t[selectedBox].setString(value);
             }
+          } else if (character == 13) {
+            if (options[selectedOption].type == 'i') {
+
+              *options[selectedOption].iptr = std::stoi(value);
+              options[selectedOption].t[selectedBox].setString(value);
+
+            } else if (options[selectedOption].fptr[selectedBox] != nullptr) {
+
+              *options[selectedOption].fptr[selectedBox] = stof(value);
+              options[selectedOption].t[selectedBox].setString(value);
+            }
+            selectedBox = -1;
+            selectedOption = -1;
+          } else {
+            value = value + static_cast<char>(character);
+            options[selectedOption].t[selectedBox].setString(value);
           }
         }
       }
     }
 
+    // hover colours
     for (int i = 0; i < options.size(); i++) {
       if (options[i].type == 'b') {
         if (*options[i].iptr == 1) {
@@ -372,6 +425,8 @@ int main() {
 
       windowpre.draw(options[i].shape);
       windowpre.draw(options[i].prompt);
+
+      // render buttons
       for (int j = 0; j < options[i].btnNo; j++) {
         if (j == selectedBox && i == selectedOption) {
           options[i].c[j].setOutlineColor(coldark);
@@ -381,6 +436,7 @@ int main() {
           options[i].c[j].setOutlineColor(col);
           options[i].c[j].setFillColor(sf::Color::Black);
         }
+        // render rest
         windowpre.draw(options[i].c[j]);
         windowpre.draw(options[i].t[j]);
       }
