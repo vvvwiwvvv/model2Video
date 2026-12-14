@@ -319,6 +319,13 @@ int main() {
         selectedBox = -1;
         selectedOption = -1;
         for (int i = 0; i < options.size(); i++) {
+          if (options[i].shape.getGlobalBounds().contains(mousePos)) {
+            if (options[i].type == 'b') {
+              *options[i].iptr = !(*options[i].iptr);
+            } else if (options[i].type == 's') {
+              running = false;
+            }
+          }
           for (int j = 0; j < options[i].btnNo; j++) {
             if (options[i].c[j].getGlobalBounds().contains(mousePos)) {
               selectedOption = i;
@@ -381,6 +388,7 @@ int main() {
     windowpre.display();
   }
 
+  windowpre.close();
   running = true;
   // window setup
   sf::ContextSettings settings{.depthBits = 24,
