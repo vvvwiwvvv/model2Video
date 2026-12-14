@@ -478,4 +478,9 @@ CMakeFiles/model2Video.dir/src/main.cpp.o: \
  /usr/include/glm/ext/vector_int1_sized.hpp \
  /usr/include/glm/ext/vector_uint1.hpp \
  /usr/include/glm/ext/vector_uint1_sized.hpp \
- /usr/include/glm/gtc/type_ptr.inl /usr/include/c++/16/iostream
+ /usr/include/glm/gtc/type_ptr.inl /usr/include/c++/16/iostream \
+ /usr/include/c++/16/thread /usr/include/c++/16/stop_token \
+ /usr/include/c++/16/atomic /usr/include/c++/16/bits/std_thread.h \
+ /usr/include/c++/16/semaphore /usr/include/c++/16/bits/semaphore_base.h \
+ /usr/include/c++/16/bits/atomic_timed_wait.h \
+ /usr/include/c++/16/bits/this_thread_sleep.h /usr/include/sys/time.h

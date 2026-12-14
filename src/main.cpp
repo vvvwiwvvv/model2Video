@@ -32,6 +32,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 // for windows (may or may not work i dont have windows)
 #ifdef _WIN32
@@ -89,15 +90,67 @@ struct Vertex {
   glm::vec2 TexCoords;
 };
 
-// template function for defaults and asking user for params
-template <typename... temp>
-void ask(std::string prompt, temp &...target) { // typename- multiple params
-  std::cout << R"(|/\/\|)" << prompt;
-  std::string line;
-  std::getline(std::cin, line);
-  std::istringstream ss(line);
-  if (!line.empty())
-    ((ss >> target), ...); // input to vars
+sf::Font font("assets/VCR_OSD_MONO.ttf");
+
+struct option {
+  int btnNo;
+  sf::Text prompt = sf::Text(font); // text
+  char type;
+  float *fptr[3]; // float pointer
+  int *iptr;      // int pointer
+  sf::Text t[3] = {sf::Text(font), sf::Text(font), sf::Text(font)}; // texts
+  sf::RectangleShape shape; // box itself
+  sf::RectangleShape c[3];  // field box
+};
+
+std::vector<option> options;
+
+void btnBool(std::string prompt, int *ptr) {
+  option o;
+  o.btnNo = 0;
+  o.type = 'b';
+  o.iptr = ptr;
+  o.prompt.setString(prompt);
+  options.push_back(o);
+};
+
+void btnFloat(std::string prompt, float *ptr) {
+  option o;
+  o.btnNo = 1;
+  o.type = 'f';
+  o.fptr[0] = ptr;
+  o.prompt.setString(prompt);
+  o.t[0].setString(std::to_string(*ptr).substr(0, 5));
+  options.push_back(o);
+}
+void btnInt(std::string prompt, int *ptr) {
+  option o;
+  o.btnNo = 1;
+  o.type = 'i';
+  o.iptr = ptr;
+  o.prompt.setString(prompt);
+  o.t[0].setString(std::to_string(*ptr));
+  options.push_back(o);
+}
+void btnVec(std::string prompt, glm::vec3 *vec) {
+  option o;
+  o.btnNo = 3;
+  o.type = 'v';
+  o.fptr[0] = &vec->x;
+  o.fptr[1] = &vec->y;
+  o.fptr[2] = &vec->z;
+  o.prompt.setString(prompt);
+  o.t[0].setString(std::to_string(*o.fptr[0]).substr(0, 5));
+  o.t[1].setString(std::to_string(*o.fptr[1]).substr(0, 5));
+  o.t[2].setString(std::to_string(*o.fptr[2]).substr(0, 5));
+  options.push_back(o);
+}
+void startBtn() {
+  option o;
+  o.btnNo = 0;
+  o.type = 's';
+  o.prompt.setString("START RENDER");
+  options.push_back(o);
 }
 
 // main
@@ -105,38 +158,20 @@ int main() {
   // vars
   bool running = true;
   std::string name = "okuu.glb";
-
-  // input params using that template function (so no need to cast each one)
-  // std::cout << "|----Enter Model values - Leave blank to use defaults---|"
-  //           << std::endl;
-  // ask(".glb model name [eg: okuu.glb]: ", name);
-  // ask("Rotation speed [eg: 2.0]: ", speed);
-  // ask("Rotation axis [eg: 0.5 0.7 0.3]: ", axis.x, axis.y, axis.z);
-  // ask("FOV [eg: 45]: ", fov);
-  // ask("View offset [eg: 0.0 0.0 3.0]: ", location.x, location.y, location.z);
-  // ask("Offset per frame [eg: 0.0 0.0 0.0]: ", displacement.x, displacement.y,
-  //     displacement.z);
-  // ask("Base model colour [eg: 0.2 0.6 1.0]: ", basecol.x, basecol.y,
-  // basecol.z); ask("Light offset [eg: 0.5 1.0 0.8]: ", lightdir.x, lightdir.y,
-  // lightdir.z); ask("Lighten amount [eg: 0.0]: ", lighten); ask("Contrast
-  // amount [eg: 1.0]: ", contrast); ask("Background Colour [eg: 0.0 0.0 0.0]:
-  // ", bgCol.x, bgCol.y, bgCol.z); ask("Opaque background in gif? [eg: 0]: ",
-  // trans); ask("Enable shadows? [eg: 1]: ", shadow); ask("Window width [eg:
-  // 800]: ", width); ask("Window height [eg: 800]: ", height); ask("Max
-  // displacement [eg: 30.0]: ", maxDisplacement); ask("Minimum displacement
-  // [eg: 0.6]: ", minDisplacement); ask("Output gif? [eg: 1]: ", render);
-
   sf::Color col(200, 200, 200, 255); // todo rare change of rainbow :3
-  sf::RenderWindow windowpre(sf::VideoMode({800, 800}), "Setup");
+  sf::Color coldark(50, 50, 50, 255);
+  sf::Color colhover(100, 100, 100, 255);
+  sf::RenderWindow windowpre(sf::VideoMode({800, 800}), "Setup",
+                             sf::Style::Titlebar | sf::Style::Close);
   windowpre.clear(sf::Color::Black);
   windowpre.display();
+  windowpre.setMaximumSize(sf::Vector2u{800, 800});
+  windowpre.setMinimumSize(sf::Vector2u{800, 800});
 
   std::vector<std::string> glbs;
   std::vector<sf::RectangleShape> glbrects;
   std::vector<sf::Text> glbtext;
   float border = 5.f;
-
-  sf::Font font("assets/VCR_OSD_MONO.ttf");
 
   for (const auto &entry : std::filesystem::directory_iterator(
            std::string(std::filesystem::current_path()) +
@@ -145,20 +180,18 @@ int main() {
     glbrects.push_back(sf::RectangleShape({600, 0}));
     glbtext.push_back(sf::Text(font, entry.path().filename().string(), 0));
   }
+  float rat = (800 / static_cast<float>(glbs.size()));
+
   for (int i = 0; i < glbs.size(); i++) {
-    sf::Vector2f pos = {border,
-                        border + i * (800 / static_cast<float>(glbs.size()))};
+    sf::Vector2f pos = {border, border + i * rat};
     glbrects[i].setPosition(pos);
-    glbtext[i].setPosition({pos.x, pos.y - border});
+    glbtext[i].setPosition({pos.x, pos.y - border * 2});
 
     glbrects[i].setFillColor(sf::Color::Black);
     glbtext[i].setFillColor(sf::Color::White);
 
-    glbtext[i].setCharacterSize(
-        std::min(static_cast<float>(800.f / glbs.size()), 100.f));
-    glbrects[i].setSize(
-        {800.f - border * 2,
-         800.0f / static_cast<float>(glbs.size()) - border * 2});
+    glbtext[i].setCharacterSize(std::min(rat, 100.f));
+    glbrects[i].setSize({800.f - border * 2, rat - border * 2});
 
     glbrects[i].setOutlineColor(col);
     glbrects[i].setOutlineThickness(border);
@@ -181,6 +214,53 @@ int main() {
   int shadow = 1;
   float lighten = 0.0;
   float contrast = 1.0;
+
+  btnFloat("Rotation Speed", &speed);
+  btnVec("Rotation Axis", &axis);
+  btnFloat("FOV", &fov);
+  btnVec("View Offset", &location);
+  btnVec("Offset per Frame", &displacement);
+  btnVec("Base Model Colour", &basecol);
+  btnVec("Light Offset", &lightdir);
+  btnFloat("Lighten Amount", &lighten);
+  btnFloat("Contrast Amount", &contrast);
+  btnVec("Background Colour", &bgCol);
+  btnBool("Opaque Background in Gif", &trans);
+  btnBool("Enable Shadows", &shadow);
+  btnInt("Window Width", &width);
+  btnInt("Window Height", &height);
+  btnFloat("Max displacement", &maxDisplacement);
+  btnFloat("Minimum displacement", &minDisplacement);
+  btnBool("Output gif", &render);
+  startBtn();
+
+  rat = 800.f / options.size();
+
+  for (int i = 0; i < options.size(); i++) {
+    sf::Vector2f pos = {border, border + i * rat};
+    options[i].shape.setPosition(pos);
+    options[i].shape.setSize({800 - border * 2, rat - border * 2});
+    options[i].shape.setOutlineThickness(border);
+    options[i].shape.setOutlineColor(col);
+    options[i].shape.setFillColor(sf::Color::Black);
+    options[i].prompt.setCharacterSize(std::min(rat, 100.f));
+    options[i].prompt.setFillColor(sf::Color::White);
+    options[i].prompt.setPosition({pos.x, pos.y - border * 2});
+
+    for (int j = 0; j < options[i].btnNo; j++) {
+      float x = 800.f - (options[i].btnNo - j) * (100 - border);
+      options[i].c[j].setPosition({x, pos.y + border * 2});
+      options[i].c[j].setSize({80.f, rat - (6 * border)});
+
+      options[i].c[j].setFillColor(sf::Color(100, 100, 100));
+      options[i].c[j].setOutlineThickness(border);
+
+      options[i].t[j].setCharacterSize(std::min(rat - (6 * border), 100.f));
+      options[i].t[j].setFillColor(sf::Color::White);
+      options[i].t[j].setPosition(
+          {x + 10.f, pos.y + 10.f + (rat - std::min(rat, 100.f)) * 0.4f});
+    }
+  }
 
   while (running) {
     windowpre.clear(sf::Color::Black);
@@ -205,8 +285,8 @@ int main() {
                                           sf::Mouse::getPosition(windowpre).y) /
                                       800 * glbs.size()),
                      0, static_cast<int>(glbs.size() - 1)) == rect) {
-        glbrects[rect].setFillColor(sf::Color(100, 100, 100, 255));
-        glbrects[rect].setOutlineColor(sf::Color(50, 50, 50, 255));
+        glbrects[rect].setFillColor(colhover);
+        glbrects[rect].setOutlineColor(coldark);
       } else {
         glbrects[rect].setFillColor(sf::Color::Black);
         glbrects[rect].setOutlineColor(col);
@@ -221,7 +301,12 @@ int main() {
 
   running = true;
 
+  int selectedBox = 1;
+  int selectedOption = 1;
+
   while (running) {
+    sf::Vector2f mousePos =
+        windowpre.mapPixelToCoords(sf::Mouse::getPosition(windowpre));
     windowpre.clear(sf::Color::Black);
     while (const std::optional event = windowpre.pollEvent()) {
       if (event->is<sf::Event::Closed>()) {
@@ -229,6 +314,68 @@ int main() {
         running = false;
       }
       if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
+        sf::Vector2f mpos =
+            windowpre.mapPixelToCoords(sf::Mouse::getPosition(windowpre));
+        selectedBox = -1;
+        selectedOption = -1;
+        for (int i = 0; i < options.size(); i++) {
+          for (int j = 0; j < options[i].btnNo; j++) {
+            if (options[i].c[j].getGlobalBounds().contains(mousePos)) {
+              selectedOption = i;
+              selectedBox = j;
+            }
+          }
+        }
+      }
+    }
+
+    for (int i = 0; i < options.size(); i++) {
+      if (options[i].type == 'b') {
+        if (*options[i].iptr == 1) {
+          if (options[i].shape.getGlobalBounds().contains(mousePos)) {
+            options[i].shape.setFillColor(sf::Color(161, 222, 182, 255));
+
+            options[i].shape.setOutlineColor(coldark);
+          } else {
+
+            options[i].shape.setFillColor(sf::Color(146, 191, 145, 255));
+            options[i].shape.setOutlineColor(col);
+          }
+        } else {
+          if (options[i].shape.getGlobalBounds().contains(mousePos)) {
+
+            options[i].shape.setFillColor(sf::Color(250, 191, 187, 255));
+
+            options[i].shape.setOutlineColor(coldark);
+          } else {
+
+            options[i].shape.setFillColor(sf::Color(194, 136, 133, 255));
+            options[i].shape.setOutlineColor(col);
+          }
+        }
+      } else {
+        if (options[i].shape.getGlobalBounds().contains(mousePos)) {
+          options[i].shape.setFillColor(colhover);
+          options[i].shape.setOutlineColor(coldark);
+        } else {
+          options[i].shape.setFillColor(sf::Color::Black);
+          options[i].shape.setOutlineColor(col);
+        }
+      }
+
+      windowpre.draw(options[i].shape);
+      windowpre.draw(options[i].prompt);
+      for (int j = 0; j < options[i].btnNo; j++) {
+        if (j == selectedBox && i == selectedOption) {
+          options[i].c[j].setOutlineColor(coldark);
+          options[i].c[j].setFillColor(colhover);
+        } else {
+
+          options[i].c[j].setOutlineColor(col);
+          options[i].c[j].setFillColor(sf::Color::Black);
+        }
+        windowpre.draw(options[i].c[j]);
+        windowpre.draw(options[i].t[j]);
       }
     }
     windowpre.display();
@@ -246,6 +393,11 @@ int main() {
                                    static_cast<uint32_t>(height)}),
                     "3D renderer", sf::Style::Default, sf::State::Windowed,
                     settings);
+
+  window.setMaximumSize(
+      sf::Vector2u{static_cast<uint>(width), static_cast<uint>(height)});
+  window.setMinimumSize(
+      sf::Vector2u{static_cast<uint>(width), static_cast<uint>(height)});
   window.setVerticalSyncEnabled(true);
   auto size = window.getSize();
   float aspect = static_cast<float>(size.x) / static_cast<float>(size.y);
@@ -465,8 +617,10 @@ int main() {
       timeelapsed = 0.0f;
       angle = 0.0f;
       if (!closed and render == 1) {
-        pclose(fpipe);
         closed = true;
+        std::thread([fpipe]() {
+          pclose(fpipe);
+        }).detach(); // dont halt rendering for gif creation
       }
     }
 
@@ -512,11 +666,11 @@ int main() {
     window.display();
     frame++;
   }
-  // close ffmpeg if program halted prematurely
-  if (!closed) {
-    pclose(fpipe);
+  // close incase preclosed
+  if (!closed and render == 1) {
+    closed = true;
+    std::thread([fpipe]() { pclose(fpipe); }).detach();
   }
-
   // free buffers and shaders
   glDeleteVertexArrays(1, &vao);
   glDeleteBuffers(1, &vbo);
