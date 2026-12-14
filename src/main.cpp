@@ -92,14 +92,15 @@ struct Vertex {
 
 sf::Font font("assets/VCR_OSD_MONO.ttf");
 
-// the gui genuinely took as much time as the renderer
+// the gui genuinely took longer than  the renderer
 // struct for the gui buttons
 struct option {
   int btnNo;                        // no of buttons
   sf::Text prompt = sf::Text(font); // text
   char type;                        // type (for bool check etc)
-  float *fptr[3];                   // float pointer
-  int *iptr;                        // int pointer
+  float *fptr[3] = {nullptr, nullptr,
+                    nullptr}; // float pointer nullptr so can check if ptrs
+  int *iptr = nullptr;        // int pointer
   sf::Text t[3] = {sf::Text(font), sf::Text(font), sf::Text(font)}; // texts
   sf::RectangleShape shape; // box itself
   sf::RectangleShape c[3];  // field box
@@ -161,8 +162,9 @@ void startBtn() {
 int main() {
   // vars
   bool running = true;
+  float border = 5.f;
   std::string name = "okuu.glb";
-  sf::Color col(200, 200, 200, 255); // todo rare change of rainbow :3
+  sf::Color col(200, 200, 200, 255);
   sf::Color coldark(50, 50, 50, 255);
   sf::Color colhover(100, 100, 100, 255);
   sf::RenderWindow windowpre(sf::VideoMode({800, 800}), "Setup",
@@ -170,7 +172,6 @@ int main() {
   std::vector<std::string> glbs;
   std::vector<sf::RectangleShape> glbrects;
   std::vector<sf::Text> glbtext;
-  float border = 5.f;
 
   windowpre.clear(sf::Color::Black);
   windowpre.display();
@@ -278,7 +279,7 @@ int main() {
     windowpre.clear(sf::Color::Black);
     while (const std::optional event = windowpre.pollEvent()) {
       if (event->is<sf::Event::Closed>()) {
-        running = false;
+        return 0;
       }
       if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
         // math instead of bounding so clampable
@@ -325,8 +326,7 @@ int main() {
 
     while (const std::optional event = windowpre.pollEvent()) {
       if (event->is<sf::Event::Closed>()) {
-        windowpre.close();
-        running = false;
+        return 0;
       }
       // select button / flip boolean button / start render / type into selected
       if (const auto *mouseBtn =
@@ -384,7 +384,8 @@ int main() {
             selectedOption = -1;
 
             // enter text
-          } else {
+          } else if ((character >= '0' && character <= '9') ||
+                     character == '.' || character == '-') {
             value = value + static_cast<char>(character);
             options[selectedOption].t[selectedBox].setString(value);
           }
@@ -737,11 +738,12 @@ int main() {
   // close incase preclosed
   if (!closed and render == 1) {
     closed = true;
-    std::thread([fpipe]() { pclose(fpipe); }).detach();
+    pclose(fpipe);
   }
   // free buffers and shaders
   glDeleteVertexArrays(1, &vao);
   glDeleteBuffers(1, &vbo);
+  glDeleteBuffers(1, &ebo);
   glDeleteProgram(program);
   return 0;
 }
