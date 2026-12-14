@@ -1,8 +1,15 @@
+#include <SFML/Graphics.hpp>
+#include <SFML/Graphics/Color.hpp>
+#include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/Image.hpp>
+#include <SFML/Graphics/RectangleShape.hpp>
+#include <SFML/Graphics/Text.hpp>
+#include <SFML/System/Vector2.hpp>
 #include <SFML/Window.hpp>
 #include <SFML/Window/VideoMode.hpp>
 #include <SFML/Window/Window.hpp>
 #include <SFML/Window/WindowEnums.hpp>
+#include <algorithm>
 #include <assimp/Importer.hpp>
 #include <assimp/material.h>
 #include <assimp/mesh.h>
@@ -97,7 +104,66 @@ void ask(std::string prompt, temp &...target) { // typename- multiple params
 int main() {
   // vars
   bool running = true;
-  static sf::Clock clock;
+  std::string name = "okuu.glb";
+
+  // input params using that template function (so no need to cast each one)
+  // std::cout << "|----Enter Model values - Leave blank to use defaults---|"
+  //           << std::endl;
+  // ask(".glb model name [eg: okuu.glb]: ", name);
+  // ask("Rotation speed [eg: 2.0]: ", speed);
+  // ask("Rotation axis [eg: 0.5 0.7 0.3]: ", axis.x, axis.y, axis.z);
+  // ask("FOV [eg: 45]: ", fov);
+  // ask("View offset [eg: 0.0 0.0 3.0]: ", location.x, location.y, location.z);
+  // ask("Offset per frame [eg: 0.0 0.0 0.0]: ", displacement.x, displacement.y,
+  //     displacement.z);
+  // ask("Base model colour [eg: 0.2 0.6 1.0]: ", basecol.x, basecol.y,
+  // basecol.z); ask("Light offset [eg: 0.5 1.0 0.8]: ", lightdir.x, lightdir.y,
+  // lightdir.z); ask("Lighten amount [eg: 0.0]: ", lighten); ask("Contrast
+  // amount [eg: 1.0]: ", contrast); ask("Background Colour [eg: 0.0 0.0 0.0]:
+  // ", bgCol.x, bgCol.y, bgCol.z); ask("Opaque background in gif? [eg: 0]: ",
+  // trans); ask("Enable shadows? [eg: 1]: ", shadow); ask("Window width [eg:
+  // 800]: ", width); ask("Window height [eg: 800]: ", height); ask("Max
+  // displacement [eg: 30.0]: ", maxDisplacement); ask("Minimum displacement
+  // [eg: 0.6]: ", minDisplacement); ask("Output gif? [eg: 1]: ", render);
+
+  sf::Color col(200, 200, 200, 255); // todo rare change of rainbow :3
+  sf::RenderWindow windowpre(sf::VideoMode({800, 800}), "Setup");
+  windowpre.clear(sf::Color::Black);
+  windowpre.display();
+
+  std::vector<std::string> glbs;
+  std::vector<sf::RectangleShape> glbrects;
+  std::vector<sf::Text> glbtext;
+  float border = 5.f;
+
+  sf::Font font("assets/VCR_OSD_MONO.ttf");
+
+  for (const auto &entry : std::filesystem::directory_iterator(
+           std::string(std::filesystem::current_path()) +
+           std::string("/assets/in/"))) {
+    glbs.push_back(entry.path().filename().string());
+    glbrects.push_back(sf::RectangleShape({600, 0}));
+    glbtext.push_back(sf::Text(font, entry.path().filename().string(), 0));
+  }
+  for (int i = 0; i < glbs.size(); i++) {
+    sf::Vector2f pos = {border,
+                        border + i * (800 / static_cast<float>(glbs.size()))};
+    glbrects[i].setPosition(pos);
+    glbtext[i].setPosition({pos.x, pos.y - border});
+
+    glbrects[i].setFillColor(sf::Color::Black);
+    glbtext[i].setFillColor(sf::Color::White);
+
+    glbtext[i].setCharacterSize(
+        std::min(static_cast<float>(800.f / glbs.size()), 100.f));
+    glbrects[i].setSize(
+        {800.f - border * 2,
+         800.0f / static_cast<float>(glbs.size()) - border * 2});
+
+    glbrects[i].setOutlineColor(col);
+    glbrects[i].setOutlineThickness(border);
+  }
+
   auto axis = glm::vec3(0.5f, 0.7f, 0.3f);
   float speed = 2.0f;
   auto location = glm::vec3(0.0f, 0.0f, 3.0f);
@@ -110,34 +176,65 @@ int main() {
   auto displacement = glm::vec3(0.0f, 0.0f, 0.0f);
   float maxDisplacement = 30.0;
   float minDisplacement = 0.6;
-  std::string name = "okuu.glb";
   int trans = 0;
   int render = 1;
+  int shadow = 1;
   float lighten = 0.0;
   float contrast = 1.0;
 
-  // input params using that template function (so no need to cast each one)
-  std::cout << "|----Enter Model values - Leave blank to use defaults---|"
-            << std::endl;
-  ask(".glb model name [eg: okuu.glb]: ", name);
-  ask("Rotation speed [eg: 2.0]: ", speed);
-  ask("Rotation axis [eg: 0.5 0.7 0.3]: ", axis.x, axis.y, axis.z);
-  ask("FOV [eg: 45]: ", fov);
-  ask("View offset [eg: 0.0 0.0 3.0]: ", location.x, location.y, location.z);
-  ask("Offset per frame [eg: 0.0 0.0 0.0]: ", displacement.x, displacement.y,
-      displacement.z);
-  ask("Base model colour [eg: 0.2 0.6 1.0]: ", basecol.x, basecol.y, basecol.z);
-  ask("Light offset [eg: 0.5 1.0 0.8]: ", lightdir.x, lightdir.y, lightdir.z);
-  ask("Lighten amount [eg: 0.0]: ", lighten);
-  ask("Contrast amount [eg: 1.0]: ", contrast);
-  ask("Background Colour [eg: 0.0 0.0 0.0]: ", bgCol.x, bgCol.y, bgCol.z);
-  ask("Opaque background in gif? [eg: 0]: ", trans);
-  ask("Window width [eg: 800]: ", width);
-  ask("Window height [eg: 800]: ", height);
-  ask("Max displacement [eg: 30.0]: ", maxDisplacement);
-  ask("Minimum displacement [eg: 0.6]: ", minDisplacement);
-  ask("Output gif? [eg: 1]: ", render);
+  while (running) {
+    windowpre.clear(sf::Color::Black);
+    while (const std::optional event = windowpre.pollEvent()) {
+      if (event->is<sf::Event::Closed>()) {
+        running = false;
+      }
+      if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
 
+        float pos = static_cast<float>(sf::Mouse::getPosition(windowpre).y);
+        int option = std::clamp(static_cast<int>(pos / 800 * glbs.size()), 0,
+                                static_cast<int>(glbs.size() - 1));
+        std::cout << option << std::endl;
+        std::cout << glbs[option] << std::endl;
+        name = glbs[option];
+        running = false;
+      }
+    }
+
+    for (int rect = 0; rect < glbrects.size(); rect++) {
+      if (std::clamp(static_cast<int>(static_cast<float>(
+                                          sf::Mouse::getPosition(windowpre).y) /
+                                      800 * glbs.size()),
+                     0, static_cast<int>(glbs.size() - 1)) == rect) {
+        glbrects[rect].setFillColor(sf::Color(100, 100, 100, 255));
+        glbrects[rect].setOutlineColor(sf::Color(50, 50, 50, 255));
+      } else {
+        glbrects[rect].setFillColor(sf::Color::Black);
+        glbrects[rect].setOutlineColor(col);
+      }
+      windowpre.draw(glbrects[rect]);
+    }
+    for (auto text : glbtext) {
+      windowpre.draw(text);
+    }
+    windowpre.display();
+  }
+
+  running = true;
+
+  while (running) {
+    windowpre.clear(sf::Color::Black);
+    while (const std::optional event = windowpre.pollEvent()) {
+      if (event->is<sf::Event::Closed>()) {
+        windowpre.close();
+        running = false;
+      }
+      if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
+      }
+    }
+    windowpre.display();
+  }
+
+  running = true;
   // window setup
   sf::ContextSettings settings{.depthBits = 24,
                                .stencilBits = 8,
@@ -221,6 +318,7 @@ int main() {
       auto *t = object->mTextures[std::stoi(texturePath.substr(1))];
       valid = img.loadFromMemory(t->pcData, t->mWidth);
     } else {
+      std::cout << "assets/in/" + texturePath << std::endl;
       valid = img.loadFromFile("assets/in/" + texturePath); // proably wont work
     }
     if (valid) {            // see if atleast one method works
@@ -313,6 +411,7 @@ int main() {
   glUniform3f(glGetUniformLocation(program, "lightdir"), lightdir.x, lightdir.y,
               lightdir.z);
   glUniform1i(glGetUniformLocation(program, "textureSampler"), 0);
+  glUniform1i(glGetUniformLocation(program, "shadow"), shadow);
 
   GLuint modelLoc = glGetUniformLocation(program, "model");
   GLuint mvpLoc = glGetUniformLocation(program, "mvp");
