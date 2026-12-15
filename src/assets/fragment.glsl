@@ -5,7 +5,7 @@ in vec3 vNormal;
 out vec4 FragColor;
 
 uniform vec3 lightdir;
-uniform vec3 basecol;
+uniform vec4 basecol;
 uniform sampler2D textureSampler;
 uniform bool hasTexture; 
 uniform int shadow;
@@ -18,8 +18,9 @@ void main() {
   else{
     coladd=1.0; 
   }
-    vec3 albedo = hasTexture ? //fallback if no textures
-        texture(textureSampler, vTexCoord).rgb
+    vec4 albedo = hasTexture ? //fallback if no textures
+        texture(textureSampler, vTexCoord).rgba
         : basecol;
-    FragColor = vec4(coladd * albedo, 1.0);
+    //multiply only rgb by opacity
+    FragColor = vec4(coladd * albedo.rgb,albedo.a);
 }

@@ -165,24 +165,30 @@ int main() {
   bool running = true;
   float border = 5.f;
   std::string name = "okuu.glb";
+
+  std::vector<std::string> glbs;
+  std::vector<sf::RectangleShape> glbrects;
+  std::vector<sf::Text> glbtext;
+
   sf::Color col(200, 200, 200, 255);
   sf::Color coldark(50, 50, 50, 255);
   sf::Color colhover(100, 100, 100, 255);
   sf::RenderWindow windowpre(sf::VideoMode({800, 800}), "Setup",
                              sf::Style::Titlebar | sf::Style::Close);
-  std::vector<std::string> glbs;
-  std::vector<sf::RectangleShape> glbrects;
-  std::vector<sf::Text> glbtext;
+
+  Assimp::Importer importer;
 
   windowpre.clear(sf::Color::Black);
   windowpre.display();
   windowpre.setMaximumSize(sf::Vector2u{800, 800});
   windowpre.setMinimumSize(sf::Vector2u{800, 800});
-
   // get all files in directory and display
   for (const auto &entry : std::filesystem::directory_iterator(
            std::string(std::filesystem::current_path()) +
            std::string("/assets/in/"))) {
+    if (!importer.IsExtensionSupported(entry.path().extension().string())) {
+      continue;
+    }
     glbs.push_back(entry.path().filename().string());
     glbrects.push_back(sf::RectangleShape({600, 0}));
     glbtext.push_back(sf::Text(font, entry.path().filename().string(), 0));
@@ -494,6 +500,9 @@ int main() {
     return -1;
   }
   glEnable(GL_DEPTH_TEST);
+  // enable alpha
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   GLuint program =
       createShaderProgram("assets/vertex.glsl", "assets/fragment.glsl");
   if (program == 0) {
@@ -502,7 +511,6 @@ int main() {
   }
 
   // 3d model loader w assimp
-  Assimp::Importer importer;
   const aiScene *object = importer.ReadFile(
       "assets/in/" + name, aiProcess_Triangulate | aiProcess_GenSmoothNormals |
                                aiProcess_JoinIdenticalVertices);
@@ -542,7 +550,11 @@ int main() {
   // min and max sizes for scaling down
   glm::vec3 bmin(FLT_MAX);
   glm::vec3 bmax(-FLT_MAX);
+
+  // materials and whether they are transparent (render transparent after so
+  // they dont block models behind due to depth)
   std::vector<GLuint> materialTextures(object->mNumMaterials, 0);
+  std::vector<bool> materialTexturesTrans(object->mNumMaterials, false);
 
   // loop over materials
   for (unsigned mi = 0; mi < object->mNumMaterials; mi++) {
@@ -563,8 +575,8 @@ int main() {
         valid = img.loadFromMemory(t->pcData, t->mWidth);
         std::cout << "SUCCESS" << std::endl;
       } else {
-        std::cout << "assets/in/" + texturePath
-                  << "TEXTURE NOT FOUND, TRYING FILE" << std::endl;
+        std::cout << "TEXTURE NOT FOUND, TRYING FILE"
+                  << "assets/in/" + texturePath << std::endl;
         valid =
             img.loadFromFile("assets/in/" + texturePath); // probably wont work
       }
@@ -572,6 +584,11 @@ int main() {
       // falback
       if (mat->Get(AI_MATKEY_BASE_COLOR, color) != AI_SUCCESS) {
         mat->Get(AI_MATKEY_COLOR_DIFFUSE, color);
+      }
+      // getopacity
+      float opacity = 1.0f;
+      if (mat->Get(AI_MATKEY_OPACITY, opacity) == AI_SUCCESS) {
+        color.a *= opacity;
       }
       // apply by making the image just a 1x1 pixel of colour
       img.resize({1, 1}, sf::Color(static_cast<uint8_t>(color.r * 255.0f),
@@ -581,7 +598,8 @@ int main() {
       valid = true;
     }
 
-    if (valid) {            // see if atleast one method works
+    if (valid) { // see if atleast one method works
+
       img.flipVertically(); // otherwise it becomes evil
       GLuint tex;
       glGenTextures(1, &tex);
@@ -608,7 +626,7 @@ int main() {
     // loop over vertices
     for (int i = 0; i < mesh->mNumVertices; i++) {
       Vertex vert;
-      // apply transformations like position scale textreu coordinates etc
+      // apply transformations like position scale texture coordinates etc
       glm::vec3 pos = {mesh->mVertices[i].x, mesh->mVertices[i].y,
                        mesh->mVertices[i].z};
       vert.Position = glm::vec3(xform * glm::vec4(pos, 1.0f));
@@ -699,6 +717,7 @@ int main() {
   int fps = 60;
   int frame = 0;
 
+  // TO DO :  ADD MODEL ANIMATIONS? / TRANSPARENCY / MFIX TEXTURES
   // mian loop
   while (running) {
     while (const std::optional event = window.pollEvent()) {

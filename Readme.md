@@ -1,6 +1,6 @@
 
 <h1>model2Video</h1>
-<p>Converts a .glb model (with or without textures) into a transparent and opaque gif using sfml, opengl, and ffmpeg (Only tested on linux)</p>
+<p>Converts most model file types (with or without textures) into a transparent and opaque gif using sfml, opengl, and ffmpeg (Only tested on linux)</p>
 <h2>How to build:</h2>
 <p>requirements: SFML, Assimp, OpenGL, GLM, and ffmpeg <br>
   Arch: sudo pacman -S --needed base-devel cmake sfml assimp glm libglvnd ffmpeg<br>
@@ -14,9 +14,10 @@
 <h2>How to use</h2>
 <p>
   Ensure that assets/ is next to the executable<br>
-  Copy .glb file into assets/in/ <br>
-  Run the executable <br><br>
-
+  Copy the model file into assets/in/ <br>
+  Run the executable <br>
+  Note that for file types that dont have embedded textures (most of them minus .glb) and contain a separate image file, run the renderer and check the terminal output as to what the image file should be named in assets/in/ (eg sword_ALB.png) <br><br>
+  
   Select model <br>
   Click to focus text box <br>
   Press run or change the following:
