@@ -600,6 +600,15 @@ int main() {
 
     if (valid) { // see if atleast one method works
 
+      auto p = img.getPixelsPtr();
+      for (int i = 0; i < (img.getSize().x * img.getSize().y); i++) {
+        // get alpha of pixel and see if below 255
+        if (p[i * 4 + 3] < 255) {
+          materialTexturesTrans[mi] = true;
+          break;
+        }
+      }
+
       img.flipVertically(); // otherwise it becomes evil
       GLuint tex;
       glGenTextures(1, &tex);
@@ -613,6 +622,7 @@ int main() {
     }
   }
 
+  std::vector<bool> meshTextureTrans;
   // loop over meshes
   for (int m = 0; m < object->mNumMeshes; m++) {
     meshIndex.push_back((int)index.size());
@@ -653,6 +663,8 @@ int main() {
       }
     }
     meshTexture.push_back(materialTextures[mesh->mMaterialIndex]);
+    // new array incase uses same texture for multiple mesh
+    meshTextureTrans.push_back(materialTexturesTrans[mesh->mMaterialIndex]);
   }
 
   // get center and scale amounts for scale and look
@@ -717,7 +729,7 @@ int main() {
   int fps = 60;
   int frame = 0;
 
-  // TO DO :  ADD MODEL ANIMATIONS? / TRANSPARENCY / MFIX TEXTURES
+  // TO DO :  ADD MODEL ANIMATIONS? / MFIX TEXTURES
   // mian loop
   while (running) {
     while (const std::optional event = window.pollEvent()) {
@@ -772,6 +784,9 @@ int main() {
 
     // draw triangles in every mesh
     for (int m = 0; m < meshIndex.size(); m++) {
+      if (meshTextureTrans[m]) {
+        continue;
+      }
       int f = meshIndex[m];
       int l;
       if (m + 1 < meshIndex.size()) {
@@ -784,6 +799,25 @@ int main() {
       glDrawElements(GL_TRIANGLES, l - f, GL_UNSIGNED_INT,
                      (void *)(size_t)(f * 4));
     }
+    // draw transparent ones
+    glDepthMask(GL_FALSE);
+    for (int m = 0; m < meshIndex.size(); m++) {
+      if (meshTextureTrans[m]) {
+        int f = meshIndex[m];
+        int l;
+        if (m + 1 < meshIndex.size()) {
+          l = meshIndex[m + 1];
+        } else {
+          l = index.size();
+        }
+        glBindTexture(GL_TEXTURE_2D, meshTexture[m]);
+        glUniform1i(hasTextureLoc, meshTexture[m] != 0 && texEnable);
+        glDrawElements(GL_TRIANGLES, l - f, GL_UNSIGNED_INT,
+                       (void *)(size_t)(f * 4));
+      }
+    }
+    glDepthMask(GL_TRUE);
+
     glBindVertexArray(0);
 
     // write pixel data to ffmpeg (the goat)
