@@ -232,18 +232,17 @@ int main() {
   btnFloat("FOV", &fov);
   btnVec("View Offset", &location);
   btnVec("Offset per Frame", &displacement);
+  btnFloat("Max displacement", &maxDisplacement);
+  btnFloat("Minimum displacement", &minDisplacement);
   btnBool("Enable Model Texture", &texEnable);
   btnVec("Base Model Colour", &basecol);
   btnVec("Light Offset", &lightdir);
+  btnBool("Opaque Background in Gif", &trans);
+  btnVec("Background Colour", &bgCol);
   btnFloat("Lighten Amount", &lighten);
   btnFloat("Contrast Amount", &contrast);
-  btnVec("Background Colour", &bgCol);
-  btnBool("Opaque Background in Gif", &trans);
-  btnBool("Enable Shadows", &shadow);
   btnInt("Window Width", &width);
   btnInt("Window Height", &height);
-  btnFloat("Max displacement", &maxDisplacement);
-  btnFloat("Minimum displacement", &minDisplacement);
   btnBool("Output gif", &render);
   startBtn();
 
@@ -416,24 +415,24 @@ int main() {
       if (options[i].type == 'b') {
         if (*options[i].iptr == 1) {
           if (options[i].shape.getGlobalBounds().contains(mousePos)) {
-            options[i].shape.setFillColor(sf::Color(161, 222, 182, 255));
-
-            options[i].shape.setOutlineColor(coldark);
-          } else {
 
             options[i].shape.setFillColor(sf::Color(146, 191, 145, 255));
-            options[i].shape.setOutlineColor(col);
+            options[i].shape.setOutlineColor(sf::Color(68, 91, 66, 255));
+
+          } else {
+
+            options[i].shape.setFillColor(sf::Color(161, 222, 182, 255));
+            options[i].shape.setOutlineColor(sf::Color(146, 191, 145, 255));
           }
         } else {
           if (options[i].shape.getGlobalBounds().contains(mousePos)) {
 
-            options[i].shape.setFillColor(sf::Color(250, 191, 187, 255));
-
-            options[i].shape.setOutlineColor(coldark);
-          } else {
-
             options[i].shape.setFillColor(sf::Color(194, 136, 133, 255));
-            options[i].shape.setOutlineColor(col);
+            options[i].shape.setOutlineColor(sf::Color(117, 58, 58, 255));
+
+          } else {
+            options[i].shape.setFillColor(sf::Color(250, 191, 187, 255));
+            options[i].shape.setOutlineColor(sf::Color(194, 136, 133, 255));
           }
         }
       } else {

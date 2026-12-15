@@ -21,25 +21,25 @@
   Click to focus text box <br>
   Press run or change the following:
   
-| Parameter | Description |
-| :--- | :--- |
-| Rotation Speed| (Speed multiplier, Can be negative) |
-| Rotation Axis |(The axis where the model rotates around, from 0-1, x y z) |
-| FOV |(Field of view, leave default for best results)|
-| View Offset |(How many units the camera is positioned away from the origin, x y z)|
-| Offset per Frame| (How many units the camera travels every frame, x y z)|
-| Maximum Displacement |(How close you can get before looping)|
-| Minimum Displacement| (How far you can get before looping) |
-| Enable Model Texture |(Disables the models texture)|
-| Base Model Colour |(Colour of the model if there is no texture, from 0-1, r g b)|
-| Light Offset |(The direction where light comes from, 0-1, x y z)|
-| Lighten Amount |(How much to brighten the Gif)|
-| Contrast Amount |(How much to contrast the Gif)|
-| Opaque BG |(Whether the background is opaque in the Gif) |
-| Background Colour| (Background colour in the renderer and Gif if opaque)|
-| Window Width|(Width of window and Gif)|
-| Window Height|(Height of window and Gif)|
-| Output Gif |(Whether to output a Gif)|
+| Option | Default | Description |
+| :--- | :--- | :--- |
+| Rotation Speed | `2.0` | Speed multiplier (can be negative) |
+| Rotation Axis | `0.5, 0.7, 0.3` | The axis the model rotates around (from 0–1, x y z) |
+| FOV | `45.0` | Field of view (leave default for best results) |
+| View Offset | `0.0, 0.0, 3.0` | How many units the camera is positioned away from the origin (x y z) |
+| Offset per Frame | `0.0, 0.0, 0.0` | How many units the camera travels per second (x y z) |
+| Maximum Displacement | `30.0` | How far the camera can travel before looping |
+| Minimum Displacement | `0.6` | How close the camera can get to the origin before looping |
+| Enable Model Texture | `true` | Enables or disables the model's texture |
+| Base Model Colour | `0.2, 0.2, 0.9` | Colour of the model if there is no texture or textures are disabled (from 0–1, r g b) |
+| Light Offset | `0.5, 1.0, 0.8` | The direction where light comes from (0–1, x y z) |
+| Opaque BG | `false` | Whether the background is opaque in the Gif |
+| Background Colour | `0.0, 0.0, 0.0` | Background colour in the renderer and Gif if opaque (from 0–1, r g b) |
+| Lighten Amount | `0.0` | How much to brighten the Gif |
+| Contrast Amount | `1.0` | How much to contrast the Gif |
+| Window Width | `800` | Width of window and Gif |
+| Window Height | `800` | Height of window and Gif |
+| Output Gif | `true` | Whether to output a Gif |
   
 
   
