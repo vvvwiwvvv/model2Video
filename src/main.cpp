@@ -11,6 +11,7 @@
 #include <SFML/Window/WindowEnums.hpp>
 #include <algorithm>
 #include <assimp/Importer.hpp>
+#include <assimp/color4.h>
 #include <assimp/material.h>
 #include <assimp/mesh.h>
 #include <assimp/postprocess.h>
@@ -205,7 +206,7 @@ int main() {
     glbrects[i].setOutlineThickness(border);
   }
 
-  // vars
+  // vars (bools are ints due to older implementation)
   auto axis = glm::vec3(0.5f, 0.7f, 0.3f);
   float speed = 2.0f;
   auto location = glm::vec3(0.0f, 0.0f, 3.0f);
@@ -221,6 +222,7 @@ int main() {
   int trans = 0;
   int render = 1;
   int shadow = 1;
+  int texEnable = 1;
   float lighten = 0.0;
   float contrast = 1.0;
 
@@ -230,6 +232,7 @@ int main() {
   btnFloat("FOV", &fov);
   btnVec("View Offset", &location);
   btnVec("Offset per Frame", &displacement);
+  btnBool("Enable Model Texture", &texEnable);
   btnVec("Base Model Colour", &basecol);
   btnVec("Light Offset", &lightdir);
   btnFloat("Lighten Amount", &lighten);
@@ -320,6 +323,7 @@ int main() {
 
   // options gameloop
   while (running) {
+    // use map cause it converts to float automatically and is safer i think
     sf::Vector2f mousePos =
         windowpre.mapPixelToCoords(sf::Mouse::getPosition(windowpre));
     windowpre.clear(sf::Color::Black);
@@ -331,6 +335,7 @@ int main() {
       // select button / flip boolean button / start render / type into selected
       if (const auto *mouseBtn =
               event->getIf<sf::Event::MouseButtonPressed>()) {
+
         if (mouseBtn->button == sf::Mouse::Button::Left) {
           sf::Vector2f mpos =
               windowpre.mapPixelToCoords(sf::Mouse::getPosition(windowpre));
@@ -338,14 +343,27 @@ int main() {
           selectedOption = -1;
           for (int i = 0; i < options.size(); i++) {
             if (options[i].shape.getGlobalBounds().contains(mousePos)) {
-              if (options[i].type == 'b') {
+              if (options[i].type == 'b') { // boolean button
                 *options[i].iptr = !(*options[i].iptr);
-              } else if (options[i].type == 's') {
+              } else if (options[i].type == 's') { // startbutton
                 running = false;
+                // set all options to label, so no need to manually enter
+                // dont set them straight away cause a mistype may crash
+                for (int op = 0; op < options.size(); op++) {
+                  if (options[op].type == 'i') {
+                    *options[op].iptr =
+                        std::stoi(options[op].t[0].getString().toAnsiString());
+                  } else if (*options[op].fptr != nullptr) {
+                    for (int bo = 0; bo < options[op].btnNo; bo++) {
+                      *options[op].fptr[bo] = std::stof(
+                          options[op].t[bo].getString().toAnsiString());
+                    }
+                  }
+                }
               }
             }
             for (int j = 0; j < options[i].btnNo; j++) {
-              if (options[i].c[j].getGlobalBounds().contains(mousePos)) {
+              if (options[i].c[j].getGlobalBounds().contains(mpos)) {
                 selectedOption = i;
                 selectedBox = j;
               }
@@ -473,14 +491,14 @@ int main() {
 
   // opengl setup
   if (!gladLoadGL()) {
-    std::cerr << "Failed to initialize GLAD\n";
+    std::cerr << "Failed to initialize GL\n";
     return -1;
   }
   glEnable(GL_DEPTH_TEST);
   GLuint program =
       createShaderProgram("assets/vertex.glsl", "assets/fragment.glsl");
   if (program == 0) {
-    std::cerr << "shaders not found\n";
+    std::cerr << "Shaders not found\n";
     return -1;
   }
 
@@ -496,6 +514,7 @@ int main() {
   std::vector<const aiNode *> nodes = {object->mRootNode};
   std::vector<glm::mat4> transforms = {
       glm::transpose(glm::make_mat4(&object->mRootNode->mTransformation.a1))};
+
   // loop over nodes
   for (int i = 0; i < nodes.size(); i++) {
     const aiNode *node = nodes[i];
@@ -513,6 +532,7 @@ int main() {
           world * glm::transpose(glm::make_mat4(&c->mTransformation.a1)));
     }
   }
+
   std::vector<Vertex> vertices;
   std::vector<unsigned int> index;
 
@@ -525,25 +545,43 @@ int main() {
   glm::vec3 bmax(-FLT_MAX);
   std::vector<GLuint> materialTextures(object->mNumMaterials, 0);
 
+  // loop over materials
   for (unsigned mi = 0; mi < object->mNumMaterials; mi++) {
     aiMaterial *mat = object->mMaterials[mi];
     aiString texPath;
-    if (mat->GetTexture(aiTextureType_BASE_COLOR, 0, &texPath) != AI_SUCCESS &&
-        mat->GetTexture(aiTextureType_DIFFUSE, 0, &texPath) !=
-            AI_SUCCESS) { // if texture
-      continue;
-    }
-    std::string texturePath = texPath.C_Str(); // convert c string
-    sf::Image img;                             // use sfml image to add texture
+    sf::Image img; // use sfml image to add texture
     bool valid = false;
-    if (!texturePath.empty() and texturePath[0] == '*') {
-      auto *t = object->mTextures[std::stoi(texturePath.substr(1))];
-      valid = img.loadFromMemory(t->pcData, t->mWidth);
-      std::cout << "success" << std::endl;
+    aiColor4D color = aiColor4D(1, 1, 1, 1);
+
+    // if base color or diffuse texture
+    if (mat->GetTexture(aiTextureType_BASE_COLOR, 0, &texPath) == AI_SUCCESS ||
+        mat->GetTexture(aiTextureType_DIFFUSE, 0, &texPath) == AI_SUCCESS) {
+      std::string texturePath = texPath.C_Str();
+
+      if (!texturePath.empty() && texturePath[0] == '*') {
+        // start afer *
+        auto *t = object->mTextures[std::stoi(texturePath.substr(1))];
+        valid = img.loadFromMemory(t->pcData, t->mWidth);
+        std::cout << "SUCCESS" << std::endl;
+      } else {
+        std::cout << "assets/in/" + texturePath
+                  << "TEXTURE NOT FOUND, TRYING FILE" << std::endl;
+        valid =
+            img.loadFromFile("assets/in/" + texturePath); // probably wont work
+      }
     } else {
-      std::cout << "assets/in/" + texturePath << "NOTFOUND" << std::endl;
-      valid = img.loadFromFile("assets/in/" + texturePath); // proably wont work
+      // falback
+      if (mat->Get(AI_MATKEY_BASE_COLOR, color) != AI_SUCCESS) {
+        mat->Get(AI_MATKEY_COLOR_DIFFUSE, color);
+      }
+      // apply by making the image just a 1x1 pixel of colour
+      img.resize({1, 1}, sf::Color(static_cast<uint8_t>(color.r * 255.0f),
+                                   static_cast<uint8_t>(color.g * 255.0f),
+                                   static_cast<uint8_t>(color.b * 255.0f),
+                                   static_cast<uint8_t>(color.a * 255.0f)));
+      valid = true;
     }
+
     if (valid) {            // see if atleast one method works
       img.flipVertically(); // otherwise it becomes evil
       GLuint tex;
@@ -700,9 +738,11 @@ int main() {
                       glm::scale(glm::mat4(1.0f), glm::vec3(scaleAmount)) *
                       glm::translate(glm::mat4(1.0f), -center);
     // dispalcement
-    glm::mat4 view =
-        glm::lookAt(location + (displacement * timeelapsed),
-                    glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0));
+    glm::mat4 view = glm::lookAt(
+        location + (displacement * timeelapsed),
+        location + (displacement * timeelapsed) +
+            glm::vec3(0.0f, 0.0f, -1.0f), // towards center without rotation
+        glm::vec3(0.0f, 1.0f, 0.0));
     // fov
     glm::mat4 proj = glm::perspective(glm::radians(fov), aspect, 0.1f, 100.0f);
     // transforamtion
@@ -722,7 +762,7 @@ int main() {
         l = index.size();
       }
       glBindTexture(GL_TEXTURE_2D, meshTexture[m]);
-      glUniform1i(hasTextureLoc, meshTexture[m] != 0);
+      glUniform1i(hasTextureLoc, meshTexture[m] != 0 && texEnable);
       glDrawElements(GL_TRIANGLES, l - f, GL_UNSIGNED_INT,
                      (void *)(size_t)(f * 4));
     }
