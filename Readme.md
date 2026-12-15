@@ -16,7 +16,8 @@
   Ensure that assets/ is next to the executable<br>
   Copy the model file into assets/in/ <br>
   Run the executable <br>
-  Note that for file types that dont have embedded textures (most of them minus .glb) and contain a separate image file, run the renderer and check the terminal output as to what the image file should be named in assets/in/ (eg sword_ALB.png) <br><br>
+  Note that for file types that dont have embedded textures (most of them minus .glb) and contain a separate image file, run the renderer and check the terminal output as to what the image file should be named in assets/in/ (eg sword_ALB.png) <br>
+  If a model has broken textures, try using a type with embedded textures, or use a base colour<br><br>
   
   Select model <br>
   Click to focus text box <br>

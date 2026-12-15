@@ -35,6 +35,7 @@
 #include <string>
 #include <thread>
 #include <vector>
+
 // for windows (may or may not work i dont have windows)
 #ifdef _WIN32
 #define POPEN(cmd, mode) _popen(cmd, mode "b")
@@ -729,8 +730,8 @@ int main() {
   int fps = 60;
   int frame = 0;
 
-  // TO DO :  ADD MODEL ANIMATIONS? / MFIX TEXTURES
-  // mian loop
+  // TO DO :  ADD MODEL ANIMATIONS?
+  // main loop
   while (running) {
     while (const std::optional event = window.pollEvent()) {
       if (event->is<sf::Event::Closed>())
@@ -755,7 +756,7 @@ int main() {
       frame = 0;
       timeelapsed = 0.0f;
       angle = 0.0f;
-      if (!closed and render == 1) {
+      if (!closed && render == 1) {
         closed = true;
         std::thread([fpipe]() {
           pclose(fpipe);
@@ -821,7 +822,7 @@ int main() {
     glBindVertexArray(0);
 
     // write pixel data to ffmpeg (the goat)
-    if (!closed and render == 1) {
+    if (!closed && render == 1) {
       glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE,
                    pixels.data());
       fwrite(pixels.data(), 1, pixels.size(), fpipe);
@@ -830,7 +831,7 @@ int main() {
     frame++;
   }
   // close incase preclosed
-  if (!closed and render == 1) {
+  if (!closed && render == 1) {
     closed = true;
     pclose(fpipe);
   }
