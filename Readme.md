@@ -20,6 +20,7 @@
   If a model has broken textures, try using a type with embedded textures, or use a base colour<br><br>
   
   Select model <br>
+  Select sky shader (or none) <br>
   Click to focus text box <br>
   Press run or change the following:
   
@@ -37,6 +38,10 @@
 | Light Offset | `0.5, 1.0, 0.8` | The direction where light comes from (0–1, x y z) |
 | Opaque BG | `false` | Whether the background is opaque in the Gif |
 | Background Colour | `0.0, 0.0, 0.0` | Background colour in the renderer and Gif if opaque (from 0–1, r g b) |
+| Sky Shader Loop Time | `-1` | Sky shader loop override |
+| Sky Shader Bounce | `false` | Whether to bounce loop sky |
+| Light Colour | `0.0 0.0 0.0 0.0` | Colour of light |
+|Use Sky Shader Light | `true` | Use colours from sky for light |
 | Lighten Amount | `0.0` | How much to brighten the Gif |
 | Contrast Amount | `1.0` | How much to contrast the Gif |
 | Window Width | `800` | Width of window and Gif |
