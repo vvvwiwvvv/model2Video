@@ -315,11 +315,12 @@ CMakeFiles/model2Video.dir/src/main.cpp.o: \
  /usr/include/c++/16/bits/fstream.tcc \
  /home/phoenix/Documents/Code/c++/model2Video/include/glad/glad.h \
  /home/phoenix/Documents/Code/c++/model2Video/include/KHR/khrplatform.h \
+ /usr/include/glm/detail/qualifier.hpp /usr/include/glm/detail/setup.hpp \
+ /usr/include/glm/simd/platform.h \
  /usr/include/glm/ext/matrix_float4x4.hpp \
  /usr/include/glm/detail/type_mat4x4.hpp \
  /usr/include/glm/detail/type_vec4.hpp \
- /usr/include/glm/detail/qualifier.hpp /usr/include/glm/detail/setup.hpp \
- /usr/include/glm/simd/platform.h /usr/include/glm/detail/type_vec4.inl \
+ /usr/include/glm/detail/type_vec4.inl \
  /usr/include/glm/detail/compute_vector_relational.hpp \
  /usr/include/glm/detail/compute_vector_decl.hpp \
  /usr/include/glm/detail/_vectorize.hpp \

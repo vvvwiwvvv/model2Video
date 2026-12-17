@@ -4,6 +4,7 @@
 #include <SFML/Graphics/Image.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/Text.hpp>
+#include <SFML/System/Clock.hpp>
 #include <SFML/System/Vector2.hpp>
 #include <SFML/Window.hpp>
 #include <SFML/Window/VideoMode.hpp>
@@ -21,6 +22,7 @@
 #include <cstdio>
 #include <fstream>
 #include <glad/glad.h>
+#include <glm/detail/qualifier.hpp>
 #include <glm/ext/matrix_float4x4.hpp>
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/ext/vector_float3.hpp>
@@ -66,6 +68,59 @@ GLuint createShaderProgram(const std::string &vertexShaderPath,
     fragmentShaderSource = ss.str();
     file.close();
   }
+  GLuint program = glCreateProgram();
+  GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
+  GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+  const char *cVertexSource = vertexShaderSource.c_str();
+  glShaderSource(vertexShader, 1, &cVertexSource, nullptr);
+  glCompileShader(vertexShader);
+  const char *cFragmentSource = fragmentShaderSource.c_str();
+  glShaderSource(fragmentShader, 1, &cFragmentSource, nullptr);
+  glCompileShader(fragmentShader);
+  glAttachShader(program, vertexShader);
+  glAttachShader(program, fragmentShader);
+  glLinkProgram(program);
+  glDetachShader(program, vertexShader);
+  glDetachShader(program, fragmentShader);
+  glDeleteShader(vertexShader);
+  glDeleteShader(fragmentShader);
+  return program;
+}
+
+// takes shadertoy shader which has a standard format and converts
+// then makes programs, same as regular program
+GLuint createSkyShaderProgram(const std::string &fragmentShaderPath) {
+
+  // same as program (mostly)
+  std::stringstream ss{};
+  std::string vertexShaderSource{};
+  std::string fragmentShaderSource{};
+  std::ifstream file{"assets/shaders/vert.vert"};
+  // openfiles
+  if (file.is_open()) {
+    ss << file.rdbuf();
+    vertexShaderSource = ss.str();
+    file.close();
+  }
+  ss.str(std::string{});
+  file.open(fragmentShaderPath);
+  if (file.is_open()) {
+    ss << file.rdbuf();
+    fragmentShaderSource = ss.str();
+    file.close();
+  }
+
+  // convert
+  fragmentShaderSource =
+      "#version 460 core\n"
+      "out vec4 FragColor;\n"
+      "uniform vec3  iResolution;\n"
+      "uniform float iTime;\n"
+      "uniform vec4  iMouse;\n"
+      "uniform sampler2D iChannel0;\n" +
+      fragmentShaderSource +
+      "\nvoid main() { mainImage(FragColor, gl_FragCoord.xy); }\n";
+
   GLuint program = glCreateProgram();
   GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
   GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
@@ -221,6 +276,7 @@ int main() {
   auto lightdir = glm::vec3(0.5, 1.0, 0.8);
   auto basecol = glm::vec3(0.2, 0.2, 0.9);
   auto bgCol = glm::vec3(0.0f, 0.0f, 0.0f);
+  auto lightcol = glm::vec3(0.0, 0.0, 0.0);
   int width = 800;
   int height = 800;
   auto displacement = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -230,8 +286,10 @@ int main() {
   int render = 1;
   int shadow = 1;
   int texEnable = 1;
+  int skylight;
   float lighten = 0.0;
   float contrast = 1.0;
+  float skyspeed = 1.0;
 
   // add all buttons
   btnFloat("Rotation Speed", &speed);
@@ -246,6 +304,9 @@ int main() {
   btnVec("Light Offset", &lightdir);
   btnBool("Opaque Background in Gif", &trans);
   btnVec("Background Colour", &bgCol);
+  btnFloat("Sky Shader Speed", &skyspeed);
+  btnVec("Light Colour", &lightcol);
+  btnBool("Use Sky Shader Light", &skylight);
   btnFloat("Lighten Amount", &lighten);
   btnFloat("Contrast Amount", &contrast);
   btnInt("Window Width", &width);
@@ -321,6 +382,86 @@ int main() {
     windowpre.display();
   }
 
+  running = true;
+
+  std::string skyname = "NONE";
+  std::vector<sf::RectangleShape> skyrects;
+  std::vector<sf::Text> skytext;
+  std::vector<std::string> skies;
+
+  // get all files in directory and display
+  skies.push_back("NONE");
+  skyrects.push_back(sf::RectangleShape({600, 0}));
+  skytext.push_back(sf::Text(font, "NONE", 0));
+
+  for (const auto &entry : std::filesystem::directory_iterator(
+           std::string(std::filesystem::current_path()) +
+           std::string("/assets/shaders/"))) {
+    if (entry.path().filename().extension().string() != ".frag") {
+      continue;
+    }
+    skies.push_back(entry.path().filename().string());
+    skyrects.push_back(sf::RectangleShape({600, 0}));
+    skytext.push_back(sf::Text(font, entry.path().filename().string(), 0));
+  }
+
+  rat = 800.f / skies.size();
+
+  // init glb renderables
+  for (int i = 0; i < skies.size(); i++) {
+    sf::Vector2f pos = {border, border + i * rat};
+    skyrects[i].setPosition(pos);
+    skytext[i].setPosition({pos.x, pos.y - border * 2});
+
+    skyrects[i].setFillColor(sf::Color::Black);
+    skytext[i].setFillColor(sf::Color::White);
+
+    skytext[i].setCharacterSize(std::min(rat, 50.f));
+    skyrects[i].setSize({800.f - border * 2, rat - border * 2});
+
+    skyrects[i].setOutlineColor(col);
+    skyrects[i].setOutlineThickness(border);
+  }
+
+  // ratio
+
+  // sky shader selection gameloop
+  while (running) {
+    windowpre.clear(sf::Color::Black);
+    while (const std::optional event = windowpre.pollEvent()) {
+      if (event->is<sf::Event::Closed>()) {
+        return 0;
+      }
+      if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
+        // math instead of bounding so clampable
+        float pos = static_cast<float>(sf::Mouse::getPosition(windowpre).y);
+        int option = std::clamp(static_cast<int>(pos / 800 * skies.size()), 0,
+                                static_cast<int>(skies.size() - 1));
+        std::cout << option << std::endl;
+        std::cout << skies[option] << std::endl;
+        skyname = skies[option];
+        running = false;
+      }
+    }
+    // render buttons
+    for (int rect = 0; rect < skyrects.size(); rect++) {
+      if (std::clamp(static_cast<int>(static_cast<float>(
+                                          sf::Mouse::getPosition(windowpre).y) /
+                                      800 * skies.size()),
+                     0, static_cast<int>(skies.size() - 1)) == rect) {
+        skyrects[rect].setFillColor(colhover);
+        skyrects[rect].setOutlineColor(coldark);
+      } else {
+        skyrects[rect].setFillColor(sf::Color::Black);
+        skyrects[rect].setOutlineColor(col);
+      }
+      windowpre.draw(skyrects[rect]);
+    }
+    for (auto text : skytext) {
+      windowpre.draw(text);
+    }
+    windowpre.display();
+  }
   running = true;
 
   // set to -1 for unset
@@ -510,7 +651,15 @@ int main() {
     std::cerr << "Shaders not found\n";
     return -1;
   }
+  GLuint skyProgram;
+  if (skyname != "NONE") {
+    skyProgram = createSkyShaderProgram("assets/shaders/" + skyname);
 
+    if (skyProgram == 0) {
+      std::cerr << "SkyShaders not found\n";
+      return -1;
+    }
+  }
   // 3d model loader w assimp
   const aiScene *object = importer.ReadFile(
       "assets/in/" + name, aiProcess_Triangulate | aiProcess_GenSmoothNormals |
@@ -708,6 +857,31 @@ int main() {
   GLuint mvpLoc = glGetUniformLocation(program, "mvp");
   GLint hasTextureLoc = glGetUniformLocation(program, "hasTexture");
 
+  // vao and vbo for sky shaders, and make them span the full screen
+  GLuint skyVao, skyVbo;
+  float screenFull[] = {-1.0f, -1.0f, 3.0f, -1.0f, -1.0f, 3.0f};
+  glGenVertexArrays(1, &skyVao);
+  glGenBuffers(1, &skyVbo);
+  glBindVertexArray(skyVao);
+  glBindBuffer(GL_ARRAY_BUFFER, skyVbo);
+  glBufferData(GL_ARRAY_BUFFER, sizeof(screenFull), screenFull, GL_STATIC_DRAW);
+  glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void *)0);
+  glEnableVertexAttribArray(0);
+  GLuint noiseTex;
+  {
+    std::vector<unsigned char> noise(256 * 256);
+    for (auto &b : noise)
+      b = static_cast<unsigned char>(rand() & 0xFF);
+    glGenTextures(1, &noiseTex);
+    glBindTexture(GL_TEXTURE_2D, noiseTex);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, 256, 256, 0, GL_RED, GL_UNSIGNED_BYTE,
+                 noise.data());
+  }
+
   bool closed = false;                                   // ffmpeg stream closed
   std::vector<unsigned char> pixels(width * height * 4); // pixels list
 
@@ -729,8 +903,10 @@ int main() {
   auto fpipe = popen(command.c_str(), "w");
   int fps = 60;
   int frame = 0;
+  sf::Clock timeclocked;
+  timeclocked.start();
 
-  // TO DO :  ADD MODEL ANIMATIONS?
+  // TO DO :  ADD MODEL ANIMATIONS? / SKY SHADERS
   // main loop
   while (running) {
     while (const std::optional event = window.pollEvent()) {
@@ -778,11 +954,35 @@ int main() {
     glm::mat4 proj = glm::perspective(glm::radians(fov), aspect, 0.1f, 100.0f);
     // transforamtion
     glm::mat4 mvp = proj * view * model;
+
+    // sky
+    if (skyProgram != 0) {
+      glDepthMask(GL_FALSE);
+      glDisable(GL_DEPTH_TEST);
+      glUseProgram(skyProgram);
+      glBindVertexArray(skyVao);
+      glActiveTexture(GL_TEXTURE0);
+      glBindTexture(GL_TEXTURE_2D, noiseTex);
+      glUniform1i(glGetUniformLocation(skyProgram, "iChannel0"), 0);
+      glUniform3f(glGetUniformLocation(skyProgram, "iResolution"),
+                  static_cast<float>(width), static_cast<float>(height), 1.0f);
+      glUniform1f(glGetUniformLocation(skyProgram, "iTime"),
+                  timeclocked.getElapsedTime().asSeconds() * skyspeed);
+      glUniform4f(glGetUniformLocation(skyProgram, "iMouse"), 0.0f, 0.0f, 0.0f,
+                  0.0f);
+      glDrawArrays(GL_TRIANGLES, 0, 3);
+
+      glDepthMask(GL_TRUE);
+      glEnable(GL_DEPTH_TEST);
+    }
+
+    // object
     glUseProgram(program);
     glUniformMatrix4fv(mvpLoc, 1, GL_FALSE, glm::value_ptr(mvp));
     glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
     glBindVertexArray(vao);
-
+    glUniform3f(glGetUniformLocation(program, "lightcol"), lightcol.r,
+                lightcol.g, lightcol.b);
     // draw triangles in every mesh
     for (int m = 0; m < meshIndex.size(); m++) {
       if (meshTextureTrans[m]) {
@@ -836,6 +1036,9 @@ int main() {
     pclose(fpipe);
   }
   // free buffers and shaders
+  glDeleteVertexArrays(1, &vao);
+  glDeleteBuffers(1, &vbo);
+  glDeleteProgram(skyProgram);
   glDeleteVertexArrays(1, &vao);
   glDeleteBuffers(1, &vbo);
   glDeleteBuffers(1, &ebo);

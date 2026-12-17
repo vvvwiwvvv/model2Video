@@ -9,6 +9,7 @@ uniform vec4 basecol;
 uniform sampler2D textureSampler;
 uniform bool hasTexture; 
 uniform int shadow;
+uniform vec3 lightcol;
 
 void main() {
   float coladd;
@@ -22,5 +23,5 @@ void main() {
         texture(textureSampler, vTexCoord).rgba
         : basecol;
     //multiply only rgb by opacity
-    FragColor = vec4(coladd * albedo.rgb,albedo.a);
+    FragColor = vec4(coladd * albedo.rgb+albedo.rgb * lightcol,albedo.a);
 }
