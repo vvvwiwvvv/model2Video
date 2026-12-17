@@ -25,7 +25,9 @@
 */
 
 #define time iTime
-
+#define LOOP_L 10.0
+#define TAU 6.28318530718
+#define time_loop (TAU / LOOP_L)
 mat2 mm2(in float a){float c = cos(a), s = sin(a);return mat2(c,s,-s,c);}
 mat2 m2 = mat2(0.95534, 0.29552, -0.29552, 0.95534);
 float tri(in float x){return clamp(abs(fract(x)-.5),0.01,0.49);}
@@ -41,7 +43,7 @@ float triNoise2d(in vec2 p, float spd)
 	for (float i=0.; i<5.; i++ )
 	{
         vec2 dg = tri2(bp*1.85)*.75;
-        dg *= mm2(time*spd);
+        dg *= mm2(time_loop * 1.0 * iTime); 
         p -= dg/z2;
 
         bp *= 1.3;

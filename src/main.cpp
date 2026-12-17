@@ -1,3 +1,4 @@
+// w includes
 #include <SFML/Graphics.hpp>
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Font.hpp>
@@ -17,6 +18,7 @@
 #include <assimp/mesh.h>
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -33,6 +35,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/matrix.hpp>
 #include <iostream>
+#include <ostream>
 #include <sstream>
 #include <string>
 #include <thread>
@@ -119,7 +122,12 @@ GLuint createSkyShaderProgram(const std::string &fragmentShaderPath) {
       "uniform vec4  iMouse;\n"
       "uniform sampler2D iChannel0;\n" +
       fragmentShaderSource +
-      "\nvoid main() { mainImage(FragColor, gl_FragCoord.xy); }\n";
+      "\nvoid main() {\n"
+      "mainImage(FragColor, gl_FragCoord.xy);\n"
+      "if (any(isnan(FragColor)) || any(isinf(FragColor))) {\n"
+      "FragColor = vec4(0.0, 0.0, 0.0, 1.0);\n"
+      "}\n"
+      "}\n";
 
   GLuint program = glCreateProgram();
   GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
@@ -137,7 +145,117 @@ GLuint createSkyShaderProgram(const std::string &fragmentShaderPath) {
   glDetachShader(program, fragmentShader);
   glDeleteShader(vertexShader);
   glDeleteShader(fragmentShader);
+
   return program;
+}
+
+std::vector<glm::vec3> skycols;
+float stepTime = 0.05;
+
+// get loop time
+float findSkyLoop(GLuint skyProgram, GLuint skyVao, GLuint noiseTex) {
+  // creates a whole new 32x32 buffer, does a whole render loop and tries to
+  // find a similar frame
+
+  float minTime = 0.5;
+  float maxTime = 60;
+  float bestMatch = 999999;
+  float bestMatchTime = -1.0;
+  int size = 64;
+  GLuint fb[2], tex[2];
+  glGenFramebuffers(2, fb);
+  glGenTextures(2, tex);
+  for (int i = 0; i < 2; i++) {
+    glBindTexture(GL_TEXTURE_2D, tex[i]);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, size, size, 0, GL_RGBA,
+                 GL_UNSIGNED_BYTE, nullptr);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glBindFramebuffer(GL_FRAMEBUFFER, fb[i]);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
+                           tex[i], 0);
+  }
+  glBindFramebuffer(GL_FRAMEBUFFER, 0);
+  // quick draw function
+  auto renderAt = [&](float t, GLuint fbo) {
+    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+    glViewport(0, 0, size, size);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_BLEND);
+    glDepthMask(GL_FALSE);
+    glUseProgram(skyProgram);
+    glBindVertexArray(skyVao);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, noiseTex);
+    glUniform1i(glGetUniformLocation(skyProgram, "iChannel0"), 0);
+    glUniform3f(glGetUniformLocation(skyProgram, "iResolution"), (float)size,
+                (float)size, 1.0f);
+    glUniform1f(glGetUniformLocation(skyProgram, "iTime"), t);
+    glUniform4f(glGetUniformLocation(skyProgram, "iMouse"), 0, 0, 0, 0);
+    glUniform1f(glGetUniformLocation(skyProgram, "uSkyRot"), 0.0f);
+    glUniform1f(glGetUniformLocation(skyProgram, "uSkyScale"), 1.0f);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glDepthMask(GL_TRUE);
+  };
+
+  std::vector<unsigned char> startFrame(size * size * 4);
+  std::vector<unsigned char> currentFrame(size * size * 4);
+
+  // do render loop and get minimim diff and its time
+  for (float t = 0; t <= maxTime; t += stepTime) {
+
+    renderAt(0.0f, fb[0]);
+    glBindFramebuffer(GL_FRAMEBUFFER, fb[0]);
+    glReadPixels(0, 0, size, size, GL_RGBA, GL_UNSIGNED_BYTE,
+                 startFrame.data());
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    renderAt(t, fb[1]);
+    glBindFramebuffer(GL_FRAMEBUFFER, fb[1]);
+    glReadPixels(0, 0, size, size, GL_RGBA, GL_UNSIGNED_BYTE,
+                 currentFrame.data());
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    glm::vec3 avg(0.0f);
+    for (int i = 0; i < size * size; i++) {
+      avg.r += currentFrame[i * 4 + 0];
+      avg.g += currentFrame[i * 4 + 1];
+      avg.b += currentFrame[i * 4 + 2];
+    }
+    skycols.push_back(avg / (size * size * 255.0f));
+
+    long diff = 0;
+    int n = size * size;
+    for (int i = 0; i < n; i++) {
+      diff +=
+          std::abs((int)startFrame[i * 4 + 0] - (int)currentFrame[i * 4 + 0]);
+      diff +=
+          std::abs((int)startFrame[i * 4 + 1] - (int)currentFrame[i * 4 + 1]);
+      diff +=
+          std::abs((int)startFrame[i * 4 + 2] - (int)currentFrame[i * 4 + 2]);
+    }
+    float average = (float)diff / (n * 3 * 255.0f);
+
+    if ((t < minTime)) {
+      continue;
+    }
+    if (average < bestMatch) {
+      bestMatch = average;
+      bestMatchTime = t;
+    }
+    if (average <= 0.01f) {
+      std::cout << "SCENE" << t << average << std::endl;
+      break;
+    }
+  }
+  glDeleteFramebuffers(2, fb);
+  glDeleteTextures(2, tex);
+
+  // fallback
+  std::cout << "START AGAIN" << bestMatch << bestMatchTime << std::endl;
+  return bestMatchTime;
 }
 
 // struct for each vertex for the glb loader
@@ -215,7 +333,8 @@ void startBtn() {
   options.push_back(o);
 }
 
-// main
+// i give up on model animations and proper sky sync
+//  main
 int main() {
   // vars
   bool running = true;
@@ -286,10 +405,11 @@ int main() {
   int render = 1;
   int shadow = 1;
   int texEnable = 1;
-  int skylight;
+  int skylight = 1;
   float lighten = 0.0;
   float contrast = 1.0;
-  float skyspeed = 1.0;
+  float skyLoopTime = -1.0;
+  int skybounce = 0;
 
   // add all buttons
   btnFloat("Rotation Speed", &speed);
@@ -304,7 +424,8 @@ int main() {
   btnVec("Light Offset", &lightdir);
   btnBool("Opaque Background in Gif", &trans);
   btnVec("Background Colour", &bgCol);
-  btnFloat("Sky Shader Speed", &skyspeed);
+  btnFloat("Sky Shader Loop Time", &skyLoopTime);
+  btnBool("Sky Shaper bounce", &skybounce);
   btnVec("Light Colour", &lightcol);
   btnBool("Use Sky Shader Light", &skylight);
   btnFloat("Lighten Amount", &lighten);
@@ -330,14 +451,14 @@ int main() {
     options[i].prompt.setPosition({pos.x, pos.y - border * 2});
 
     for (int j = 0; j < options[i].btnNo; j++) {
-      float x = 800.f - (options[i].btnNo - j) * (100 - border);
-      options[i].c[j].setPosition({x, pos.y + border * 2});
-      options[i].c[j].setSize({80.f, rat - (6 * border)});
+      float x = 800.f - (options[i].btnNo - j) * (100 - 1);
+      options[i].c[j].setPosition({x, pos.y + 1 * 2});
+      options[i].c[j].setSize({80.f, rat - (6 * 1.5f)});
 
       options[i].c[j].setFillColor(sf::Color(100, 100, 100));
-      options[i].c[j].setOutlineThickness(border);
+      options[i].c[j].setOutlineThickness(1);
 
-      options[i].t[j].setCharacterSize(std::min(rat - (6 * border), 100.f));
+      options[i].t[j].setCharacterSize(std::min(20.f, 100.f));
       options[i].t[j].setFillColor(sf::Color::White);
       options[i].t[j].setPosition(
           {x + 10.f, pos.y + 10.f + (rat - std::min(rat, 100.f)) * 0.4f});
@@ -651,7 +772,7 @@ int main() {
     std::cerr << "Shaders not found\n";
     return -1;
   }
-  GLuint skyProgram;
+  GLuint skyProgram = 0;
   if (skyname != "NONE") {
     skyProgram = createSkyShaderProgram("assets/shaders/" + skyname);
 
@@ -660,6 +781,7 @@ int main() {
       return -1;
     }
   }
+
   // 3d model loader w assimp
   const aiScene *object = importer.ReadFile(
       "assets/in/" + name, aiProcess_Triangulate | aiProcess_GenSmoothNormals |
@@ -867,19 +989,25 @@ int main() {
   glBufferData(GL_ARRAY_BUFFER, sizeof(screenFull), screenFull, GL_STATIC_DRAW);
   glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void *)0);
   glEnableVertexAttribArray(0);
+
+  // noise for some sky shaders
   GLuint noiseTex;
-  {
-    std::vector<unsigned char> noise(256 * 256);
-    for (auto &b : noise)
-      b = static_cast<unsigned char>(rand() & 0xFF);
-    glGenTextures(1, &noiseTex);
-    glBindTexture(GL_TEXTURE_2D, noiseTex);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, 256, 256, 0, GL_RED, GL_UNSIGNED_BYTE,
-                 noise.data());
+  std::vector<unsigned char> noise(256 * 256);
+  for (auto &b : noise)
+    b = static_cast<unsigned char>(rand() & 0xFF);
+  glGenTextures(1, &noiseTex);
+  glBindTexture(GL_TEXTURE_2D, noiseTex);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, 256, 256, 0, GL_RED, GL_UNSIGNED_BYTE,
+               noise.data());
+
+  if (skyProgram != 0 && skybounce == 0) {
+    // get loop time
+    skyLoopTime = findSkyLoop(skyProgram, skyVao, noiseTex);
+    glViewport(0, 0, width, height);
   }
 
   bool closed = false;                                   // ffmpeg stream closed
@@ -903,10 +1031,10 @@ int main() {
   auto fpipe = popen(command.c_str(), "w");
   int fps = 60;
   int frame = 0;
-  sf::Clock timeclocked;
-  timeclocked.start();
+  float skyLoop = (speed != 0.0f) ? (2.0f * glm::pi<float>() / speed) : 0.0f;
+  float skyTime;
 
-  // TO DO :  ADD MODEL ANIMATIONS? / SKY SHADERS
+  // TO DO :  ADD MODEL ANIMATIONS? / SKY SHADERS LIGHT / SKY SHADERS SYNC
   // main loop
   while (running) {
     while (const std::optional event = window.pollEvent()) {
@@ -957,6 +1085,19 @@ int main() {
 
     // sky
     if (skyProgram != 0) {
+      // hacky fix ig
+      if (skybounce) {
+        skyTime =
+            0.5f * (1.0f - std::cos(2.0f * glm::pi<float>() *
+                                    std::fmod(timeelapsed, skyLoop) / skyLoop));
+      } else if (skyLoopTime > 0.0f && skyLoop > 0.0f &&
+                 glm::length(displacement) == 0) {
+        skyTime = std::fmod(timeelapsed, skyLoop) * (skyLoopTime / skyLoop);
+      } else {
+        skyTime = timeelapsed;
+      }
+
+      glDisable(GL_BLEND);
       glDepthMask(GL_FALSE);
       glDisable(GL_DEPTH_TEST);
       glUseProgram(skyProgram);
@@ -966,14 +1107,22 @@ int main() {
       glUniform1i(glGetUniformLocation(skyProgram, "iChannel0"), 0);
       glUniform3f(glGetUniformLocation(skyProgram, "iResolution"),
                   static_cast<float>(width), static_cast<float>(height), 1.0f);
-      glUniform1f(glGetUniformLocation(skyProgram, "iTime"),
-                  timeclocked.getElapsedTime().asSeconds() * skyspeed);
+      glUniform1f(glGetUniformLocation(skyProgram, "iTime"), skyTime);
       glUniform4f(glGetUniformLocation(skyProgram, "iMouse"), 0.0f, 0.0f, 0.0f,
                   0.0f);
       glDrawArrays(GL_TRIANGLES, 0, 3);
 
       glDepthMask(GL_TRUE);
       glEnable(GL_DEPTH_TEST);
+      glEnable(GL_BLEND);
+
+      glm::vec3 skyLightCol(0.0f);
+      if (!skycols.empty()) {
+        int index = static_cast<int>(std::round(skyTime / stepTime));
+        index = std::clamp(index, 0, static_cast<int>(skycols.size()) - 1);
+        skyLightCol = skycols[index];
+      }
+      lightcol = skyLightCol;
     }
 
     // object
