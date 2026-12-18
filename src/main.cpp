@@ -246,7 +246,7 @@ float findSkyLoop(GLuint skyProgram, GLuint skyVao, GLuint noiseTex) {
       bestMatchTime = t;
     }
     if (average <= 0.01f) {
-      std::cout << "SCENE" << t << average << std::endl;
+      std::cout << "Match found" << t << average << std::endl;
       break;
     }
   }
@@ -254,7 +254,8 @@ float findSkyLoop(GLuint skyProgram, GLuint skyVao, GLuint noiseTex) {
   glDeleteTextures(2, tex);
 
   // fallback
-  std::cout << "START AGAIN" << bestMatch << bestMatchTime << std::endl;
+  std::cout << "Suitable match not found" << bestMatch << bestMatchTime
+            << std::endl;
   return bestMatchTime;
 }
 
@@ -339,6 +340,7 @@ int main() {
   // vars
   bool running = true;
   float border = 5.f;
+  float skyLoopTime;
   std::string name = "okuu.glb";
 
   std::vector<std::string> glbs;
@@ -408,7 +410,7 @@ int main() {
   int skylight = 1;
   float lighten = 0.0;
   float contrast = 1.0;
-  float skyLoopTime = -1.0;
+  float skyLoopSpeed = 1.0;
   int skybounce = 0;
 
   // add all buttons
@@ -424,8 +426,8 @@ int main() {
   btnVec("Light Offset", &lightdir);
   btnBool("Opaque Background in Gif", &trans);
   btnVec("Background Colour", &bgCol);
-  btnFloat("Sky Shader Loop Time", &skyLoopTime);
-  btnBool("Sky Shaper bounce", &skybounce);
+  btnBool("Sky Shader bounce", &skybounce);
+  btnFloat("Sky Bounce Speed", &skyLoopSpeed);
   btnVec("Light Colour", &lightcol);
   btnBool("Use Sky Shader Light", &skylight);
   btnFloat("Lighten Amount", &lighten);
@@ -452,7 +454,7 @@ int main() {
 
     for (int j = 0; j < options[i].btnNo; j++) {
       float x = 800.f - (options[i].btnNo - j) * (100 - 1);
-      options[i].c[j].setPosition({x, pos.y + 1 * 2});
+      options[i].c[j].setPosition({x, pos.y});
       options[i].c[j].setSize({80.f, rat - (6 * 1.5f)});
 
       options[i].c[j].setFillColor(sf::Color(100, 100, 100));
@@ -461,7 +463,7 @@ int main() {
       options[i].t[j].setCharacterSize(std::min(20.f, 100.f));
       options[i].t[j].setFillColor(sf::Color::White);
       options[i].t[j].setPosition(
-          {x + 10.f, pos.y + 10.f + (rat - std::min(rat, 100.f)) * 0.4f});
+          {x + 10.f, pos.y + (rat - std::min(rat, 100.f)) * 0.4f});
     }
   }
 
@@ -1087,14 +1089,14 @@ int main() {
     if (skyProgram != 0) {
       // hacky fix ig
       if (skybounce) {
-        skyTime =
-            0.5f * (1.0f - std::cos(2.0f * glm::pi<float>() *
-                                    std::fmod(timeelapsed, skyLoop) / skyLoop));
-      } else if (skyLoopTime > 0.0f && skyLoop > 0.0f &&
+        skyTime = skyLoopSpeed * 0.5f *
+                  (1.0f - std::cos(2.0f * glm::pi<float>() *
+                                   std::fmod(timeelapsed, skyLoop) / skyLoop));
+      } else if (skyLoopSpeed == 1 && skyLoopTime > 0.0f && skyLoop > 0.0f &&
                  glm::length(displacement) == 0) {
         skyTime = std::fmod(timeelapsed, skyLoop) * (skyLoopTime / skyLoop);
       } else {
-        skyTime = timeelapsed;
+        skyTime = frame * skyLoopSpeed;
       }
 
       glDisable(GL_BLEND);
