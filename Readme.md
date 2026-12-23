@@ -83,7 +83,7 @@
   
 </p>
 <br><br><br><br>
-<table>
+<table align="center">
   <tr>
     <td align="center"><a href="https://github.com/user-attachments/assets/e06cb5e4-8fba-4170-a940-92e7df477f72"><img src="https://github.com/user-attachments/assets/e06cb5e4-8fba-4170-a940-92e7df477f72" width="200" height="200" alt="cr"></a></td>
     <td align="center"><a href="https://github.com/user-attachments/assets/c2188d7f-3487-4921-b2d6-67aac985e84d"><img src="https://github.com/user-attachments/assets/c2188d7f-3487-4921-b2d6-67aac985e84d" width="200" height="200" alt="okuu"></a></td>
