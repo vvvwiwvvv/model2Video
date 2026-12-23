@@ -44,7 +44,7 @@
 | Camera Rotation Speed | `1.0` | Speed the camera orbits the model (can be negative) |
 | Camera Rotation Offset | `0.0, 0.0, 0.0` | Axis the camera orbits around (from 0–1, x y z) |
 | Model Rotation Speed | `1.0` | Speed the model spins (can be negative) |
-| Model Rotation Axis Offset | `1.0, 0.0, 0.0` | Axis for model rotation offset (from 0-1, x y z) (do not leave 0.0,0.0,0.0) |
+| Model Rotation Axis Offset | `1.0, 0.0, 0.0` | Axis for model rotation offset (from 0–1, x y z) (do not leave 0.0,0.0,0.0) |
 | Model Initial Rotation Angle Offset | `0.0` | Initial angle offset using rotation offset axis |
 | Rotation Axis | `0.5, 0.7, 0.3` | The axis the model rotates around (from 0–1, x y z) |
 | FOV | `45.0` | Field of view (leave default for best results) |
@@ -66,7 +66,7 @@
 | Sky Shader Linear Bounce | `false` | Whether the sky bounce is linear or smoothed |
 | Sky Shader Speed | `1.0` | Sky shader speed multiplier best results with integer number or decimal |
 | Light Offset | `0.5, 1.0, 0.8` | The direction where light comes from (from 0–1, x y z) |
-| Light Colour | `0.0, 0.0, 0.0` | Colour of the light (from 0-1, r g b) |
+| Light Colour | `0.0, 0.0, 0.0` | Colour of the light (from 0–1, r g b) |
 | Use Sky Shader Light | `true` | Whether to use colours from the sky shader for light |
 | Use Shadows | `true` | Whether to render shadows based on light direction |
 | Lighten Amount | `0.0` | How much to brighten the Gif  |
