@@ -3,25 +3,22 @@
 in vec2 vTexCoord;
 in vec3 vNormal;
 out vec4 FragColor;
-
+in vec4 vColor;
 uniform vec3 lightdir;
 uniform vec4 basecol;
 uniform sampler2D textureSampler;
 uniform bool hasTexture; 
 uniform int shadow;
 uniform vec3 lightcol;
+uniform bool unlit;
+uniform vec3 emissive;
 
 void main() {
-  float coladd;
-  if (shadow==1){
-    coladd = 0.25 + max(0.0, dot(normalize(vNormal), normalize(lightdir)));
+  float coladd = (shadow==1) ?  (0.25f + max(0.0, dot(normalize(vNormal), normalize(lightdir)))) : 1.f;
+  vec4 albedo = hasTexture ? texture(textureSampler, vTexCoord).rgba*vColor : basecol*vColor; //fallback if no textures 
+  if (albedo.a < 0.01){
+    discard;
   }
-  else{
-    coladd=1.0; 
-  }
-    vec4 albedo = hasTexture ? //fallback if no textures
-        texture(textureSampler, vTexCoord).rgba
-        : basecol;
-    //multiply only rgb by opacity
-    FragColor = vec4(coladd * albedo.rgb+albedo.rgb * lightcol,albedo.a);
+  //multiply only rgb by opacity
+  FragColor = vec4(pow(pow(unlit ? albedo.rgb : coladd * albedo.rgb + albedo.rgb * lightcol, vec3(2.2)) + emissive, vec3(1.0 / 2.2)),albedo.a);
 }

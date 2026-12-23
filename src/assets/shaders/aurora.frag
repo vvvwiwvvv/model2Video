@@ -142,7 +142,7 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
     mo = (mo==vec2(-.5))?mo=vec2(-0.1,0.1):mo;
 	mo.x *= iResolution.x/iResolution.y;
     rd.yz *= mm2(mo.y);
-    rd.xz *= mm2(mo.x + sin(time*0.05)*0.2);
+    rd.xz *= mm2(mo.x);
     
     vec3 col = vec3(0.);
     vec3 brd = rd;

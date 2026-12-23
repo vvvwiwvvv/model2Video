@@ -169,6 +169,7 @@ CMakeFiles/model2Video.dir/src/main.cpp.o: /home/phoenix/Documents/Code/c++/mode
   /usr/include/assert.h \
   /usr/include/assimp/Compiler/poppack1.h \
   /usr/include/assimp/Compiler/pushpack1.h \
+  /usr/include/assimp/GltfMaterial.h \
   /usr/include/assimp/Importer.hpp \
   /usr/include/assimp/MathFunctions.h \
   /usr/include/assimp/aabb.h \
@@ -659,6 +660,8 @@ CMakeFiles/model2Video.dir/src/main.cpp.o: /home/phoenix/Documents/Code/c++/mode
   /usr/include/glm/fwd.hpp \
   /usr/include/glm/geometric.hpp \
   /usr/include/glm/glm.hpp \
+  /usr/include/glm/gtc/color_space.hpp \
+  /usr/include/glm/gtc/color_space.inl \
   /usr/include/glm/gtc/constants.hpp \
   /usr/include/glm/gtc/constants.inl \
   /usr/include/glm/gtc/epsilon.hpp \
@@ -929,6 +932,8 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/glm/gtc/constants.hpp:
 
+/usr/include/glm/gtc/color_space.hpp:
+
 /usr/include/glm/fwd.hpp:
 
 /usr/include/glm/ext/vector_uint3.hpp:
@@ -1005,6 +1010,8 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 
 /usr/include/glm/ext/matrix_transform.hpp:
 
+/usr/include/glm/ext/matrix_projection.inl:
+
 /usr/include/c++/16/bits/erase_if.h:
 
 /usr/include/c++/16/bits/cpp_type_traits.h:
@@ -1014,8 +1021,6 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 /usr/include/SFML/Graphics/Transform.inl:
 
 /usr/include/c++/16/bits/chrono.h:
-
-/usr/include/glm/ext/matrix_projection.inl:
 
 /usr/include/c++/16/bits/char_traits.h:
 
@@ -1378,6 +1383,8 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 /usr/include/bits/long-double.h:
 
 /usr/include/c++/16/bits/enable_special_members.h:
+
+/usr/include/assimp/GltfMaterial.h:
 
 /usr/include/c++/16/tr1/exp_integral.tcc:
 
@@ -1994,6 +2001,8 @@ CMakeFiles/model2Video.dir/src/main.cpp.o:
 /usr/include/glm/ext/matrix_double3x4.hpp:
 
 /usr/include/c++/16/iostream:
+
+/usr/include/glm/gtc/color_space.inl:
 
 /usr/include/SFML/Graphics.hpp:
 

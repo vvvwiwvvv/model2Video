@@ -286,7 +286,8 @@ CMakeFiles/model2Video.dir/src/main.cpp.o: \
  /usr/include/SFML/System/Version.hpp /usr/include/c++/16/algorithm \
  /usr/include/c++/16/bits/ranges_algo.h \
  /usr/include/c++/16/pstl/glue_algorithm_defs.h \
- /usr/include/assimp/Importer.hpp /usr/include/assimp/types.h \
+ /usr/include/assimp/GltfMaterial.h /usr/include/assimp/material.h \
+ /usr/include/assimp/types.h \
  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/limits.h \
  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/syslimits.h \
  /usr/include/limits.h /usr/include/bits/posix1_lim.h \
@@ -301,10 +302,10 @@ CMakeFiles/model2Video.dir/src/main.cpp.o: \
  /usr/include/assimp/vector3.inl /usr/include/assimp/color4.inl \
  /usr/include/assimp/matrix3x3.inl /usr/include/assimp/matrix4x4.inl \
  /usr/include/assimp/MathFunctions.h /usr/include/assimp/quaternion.inl \
- /usr/include/assimp/material.h /usr/include/assimp/Compiler/pushpack1.h \
+ /usr/include/assimp/Compiler/pushpack1.h \
  /usr/include/assimp/Compiler/poppack1.h /usr/include/assimp/material.inl \
- /usr/include/assimp/mesh.h /usr/include/assimp/aabb.h \
- /usr/include/c++/16/unordered_set \
+ /usr/include/assimp/Importer.hpp /usr/include/assimp/mesh.h \
+ /usr/include/assimp/aabb.h /usr/include/c++/16/unordered_set \
  /usr/include/c++/16/bits/unordered_set.h \
  /usr/include/assimp/postprocess.h /usr/include/assimp/scene.h \
  /usr/include/assimp/texture.h /usr/include/assimp/light.h \
@@ -315,20 +316,28 @@ CMakeFiles/model2Video.dir/src/main.cpp.o: \
  /usr/include/c++/16/bits/fstream.tcc \
  /home/phoenix/Documents/Code/c++/model2Video/include/glad/glad.h \
  /home/phoenix/Documents/Code/c++/model2Video/include/KHR/khrplatform.h \
- /usr/include/glm/detail/qualifier.hpp /usr/include/glm/detail/setup.hpp \
- /usr/include/glm/simd/platform.h \
- /usr/include/glm/ext/matrix_float4x4.hpp \
- /usr/include/glm/detail/type_mat4x4.hpp \
- /usr/include/glm/detail/type_vec4.hpp \
- /usr/include/glm/detail/type_vec4.inl \
+ /usr/include/glm/common.hpp /usr/include/glm/detail/qualifier.hpp \
+ /usr/include/glm/detail/setup.hpp /usr/include/glm/simd/platform.h \
+ /usr/include/glm/detail/_fixes.hpp \
+ /usr/include/glm/detail/func_common.inl \
+ /usr/include/glm/vector_relational.hpp /usr/include/glm/detail/setup.hpp \
+ /usr/include/glm/detail/func_vector_relational.inl \
+ /usr/include/glm/detail/compute_common.hpp \
+ /usr/include/glm/detail/type_vec1.hpp \
+ /usr/include/glm/detail/type_vec1.inl \
  /usr/include/glm/detail/compute_vector_relational.hpp \
- /usr/include/glm/detail/compute_vector_decl.hpp \
- /usr/include/glm/detail/_vectorize.hpp \
- /usr/include/glm/detail/type_mat4x4.inl /usr/include/glm/matrix.hpp \
- /usr/include/glm/detail/setup.hpp /usr/include/glm/vec2.hpp \
- /usr/include/glm/ext/vector_bool2.hpp \
  /usr/include/glm/detail/type_vec2.hpp \
  /usr/include/glm/detail/type_vec2.inl \
+ /usr/include/glm/detail/type_vec3.hpp \
+ /usr/include/glm/detail/type_vec3.inl \
+ /usr/include/glm/detail/compute_vector_decl.hpp \
+ /usr/include/glm/detail/_vectorize.hpp \
+ /usr/include/glm/detail/type_vec4.hpp \
+ /usr/include/glm/detail/type_vec4.inl \
+ /usr/include/glm/ext/matrix_float4x4.hpp \
+ /usr/include/glm/detail/type_mat4x4.hpp \
+ /usr/include/glm/detail/type_mat4x4.inl /usr/include/glm/matrix.hpp \
+ /usr/include/glm/vec2.hpp /usr/include/glm/ext/vector_bool2.hpp \
  /usr/include/glm/ext/vector_bool2_precision.hpp \
  /usr/include/glm/ext/vector_float2.hpp \
  /usr/include/glm/ext/vector_float2_precision.hpp \
@@ -341,8 +350,6 @@ CMakeFiles/model2Video.dir/src/main.cpp.o: \
  /usr/include/glm/ext/vector_uint2_sized.hpp \
  /usr/include/glm/ext/scalar_uint_sized.hpp /usr/include/glm/vec3.hpp \
  /usr/include/glm/ext/vector_bool3.hpp \
- /usr/include/glm/detail/type_vec3.hpp \
- /usr/include/glm/detail/type_vec3.inl \
  /usr/include/glm/ext/vector_bool3_precision.hpp \
  /usr/include/glm/ext/vector_float3.hpp \
  /usr/include/glm/ext/vector_float3_precision.hpp \
@@ -388,14 +395,7 @@ CMakeFiles/model2Video.dir/src/main.cpp.o: \
  /usr/include/glm/ext/matrix_float3x2_precision.hpp \
  /usr/include/glm/mat3x3.hpp /usr/include/glm/ext/matrix_double3x3.hpp \
  /usr/include/glm/detail/type_mat3x3.hpp \
- /usr/include/glm/detail/type_mat3x3.inl /usr/include/glm/common.hpp \
- /usr/include/glm/detail/_fixes.hpp \
- /usr/include/glm/detail/func_common.inl \
- /usr/include/glm/vector_relational.hpp \
- /usr/include/glm/detail/func_vector_relational.inl \
- /usr/include/glm/detail/compute_common.hpp \
- /usr/include/glm/detail/type_vec1.hpp \
- /usr/include/glm/detail/type_vec1.inl \
+ /usr/include/glm/detail/type_mat3x3.inl \
  /usr/include/glm/ext/matrix_double3x3_precision.hpp \
  /usr/include/glm/ext/matrix_float3x3.hpp \
  /usr/include/glm/ext/matrix_float3x3_precision.hpp \
@@ -438,8 +438,9 @@ CMakeFiles/model2Video.dir/src/main.cpp.o: \
  /usr/include/glm/detail/type_half.hpp \
  /usr/include/glm/detail/type_half.inl /usr/include/glm/integer.hpp \
  /usr/include/glm/detail/func_integer.inl \
+ /usr/include/glm/gtc/color_space.hpp /usr/include/glm/detail/setup.hpp \
+ /usr/include/glm/gtc/color_space.inl \
  /usr/include/glm/gtc/matrix_inverse.hpp \
- /usr/include/glm/detail/setup.hpp \
  /usr/include/glm/gtc/matrix_inverse.inl \
  /usr/include/glm/gtc/matrix_transform.hpp \
  /usr/include/glm/ext/matrix_projection.hpp \

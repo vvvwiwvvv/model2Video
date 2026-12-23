@@ -171,6 +171,7 @@ CMakeFiles/model2Video.dir/src/main.cpp.o
  /usr/include/assert.h
  /usr/include/assimp/Compiler/poppack1.h
  /usr/include/assimp/Compiler/pushpack1.h
+ /usr/include/assimp/GltfMaterial.h
  /usr/include/assimp/Importer.hpp
  /usr/include/assimp/MathFunctions.h
  /usr/include/assimp/aabb.h
@@ -661,6 +662,8 @@ CMakeFiles/model2Video.dir/src/main.cpp.o
  /usr/include/glm/fwd.hpp
  /usr/include/glm/geometric.hpp
  /usr/include/glm/glm.hpp
+ /usr/include/glm/gtc/color_space.hpp
+ /usr/include/glm/gtc/color_space.inl
  /usr/include/glm/gtc/constants.hpp
  /usr/include/glm/gtc/constants.inl
  /usr/include/glm/gtc/epsilon.hpp
