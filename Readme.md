@@ -44,7 +44,7 @@
 | Camera Rotation Speed | `1.0` | Speed the camera orbits the model (can be negative) |
 | Camera Rotation Offset | `0.0, 0.0, 0.0` | Axis the camera orbits around (from 0–1, x y z) |
 | Model Rotation Speed | `1.0` | Speed the model spins (can be negative) |
-| Model Rotation Axis Offset | `1.0, 0.0, 0.0` | Axis for model rotation offset (from 0–1, x y z) (do not leave 0.0,0.0,0.0) |
+| Model Rotation Axis Offset | `1.0, 0.0, 0.0` | Axis for model rotation offset (from 0–1, x y z) (do not set as 0.0 0.0 0.0) |
 | Model Initial Rotation Angle Offset | `0.0` | Initial angle offset using rotation offset axis |
 | Rotation Axis | `0.5, 0.7, 0.3` | The axis the model rotates around (from 0–1, x y z) |
 | FOV | `45.0` | Field of view (leave default for best results) |
