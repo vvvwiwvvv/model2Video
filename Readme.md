@@ -21,7 +21,7 @@
   Note that for file types that dont have embedded textures, run the renderer and check the terminal output as to what the image file should be named in assets/in/ (eg assets/in/sword_ALB.png) <br>
   If a model has broken textures, try using a type with embedded textures, or use a base colour<br><br>
   
-  The sky shaders can be imported from shadertoy (or in a similar format), as long as there aren't any channels used except for noise on channel 0<br><br>
+  The sky shaders can be imported from shadertoy (or in a similar format), as long as there aren't any channels used except for noise on channel 0-3<br><br>
   
   The program attempts to find a similar frame to the starting frame for the loop, and scales the speed accordingly<br>
   If the shader is asynchronous, it will choose the closest frame.<br>
