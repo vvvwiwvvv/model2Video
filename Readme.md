@@ -3,6 +3,7 @@
 
 
 
+
 <h1>model2Video</h1>
 <p>Converts most model file types (with or without textures) into a transparent and opaque gif using sfml, opengl, and ffmpeg (Only tested on linux)</p>
 <h2>How to build:</h2>
@@ -84,18 +85,19 @@
 <br><br><br><br>
 <table>
   <tr>
-    <td align="center"><a href="https://github.com/user-attachments/assets/e06cb5e4-8fba-4170-a940-92e7df477f72"><img src="https://github.com/user-attachments/assets/e06cb5e4-8fba-4170-a940-92e7df477f72" width="300" height="300" alt="cr"></a></td>
-    <td align="center"><a href="https://github.com/user-attachments/assets/c2188d7f-3487-4921-b2d6-67aac985e84d"><img src="https://github.com/user-attachments/assets/c2188d7f-3487-4921-b2d6-67aac985e84d" width="300" height="300" alt="okuu"></a></td>
-    <td align="center"><a href="https://github.com/user-attachments/assets/6519d400-1e3b-4513-8ecc-455284d6001e"><img src="https://github.com/user-attachments/assets/6519d400-1e3b-4513-8ecc-455284d6001e" width="300" height="300" alt="lance"></a></td>
+    <td align="center"><a href="https://github.com/user-attachments/assets/e06cb5e4-8fba-4170-a940-92e7df477f72"><img src="https://github.com/user-attachments/assets/e06cb5e4-8fba-4170-a940-92e7df477f72" width="200" height="200" alt="cr"></a></td>
+    <td align="center"><a href="https://github.com/user-attachments/assets/c2188d7f-3487-4921-b2d6-67aac985e84d"><img src="https://github.com/user-attachments/assets/c2188d7f-3487-4921-b2d6-67aac985e84d" width="200" height="200" alt="okuu"></a></td>
+    <td align="center"><a href="https://github.com/user-attachments/assets/6519d400-1e3b-4513-8ecc-455284d6001e"><img src="https://github.com/user-attachments/assets/6519d400-1e3b-4513-8ecc-455284d6001e" width="200" height="200" alt="lance"></a></td>
   </tr>
   <tr>
-    <td align="center"><a href="https://github.com/user-attachments/assets/6bb0f708-3933-4cf0-88ba-3ed532226e9d"><img src="https://github.com/user-attachments/assets/6bb0f708-3933-4cf0-88ba-3ed532226e9d" width="300" height="300" alt="rigged"></a></td>
-    <td align="center"><a href="https://github.com/user-attachments/assets/d6fefc27-85d4-4184-902e-6c48b75e5b5f"><img src="https://github.com/user-attachments/assets/d6fefc27-85d4-4184-902e-6c48b75e5b5f" width="300" height="300" alt="ion"></a></td>
-    <td align="center"><a href="https://github.com/user-attachments/assets/b1dfdd2d-1fc1-42a8-b2c5-5db978832694"><img src="https://github.com/user-attachments/assets/b1dfdd2d-1fc1-42a8-b2c5-5db978832694" width="300" height="300" alt="galaxy_collide_2"></a></td>
+    <td align="center"><a href="https://github.com/user-attachments/assets/6bb0f708-3933-4cf0-88ba-3ed532226e9d"><img src="https://github.com/user-attachments/assets/6bb0f708-3933-4cf0-88ba-3ed532226e9d" width="200" height="200" alt="rigged"></a></td>
+    <td align="center"><a href="https://github.com/user-attachments/assets/d6fefc27-85d4-4184-902e-6c48b75e5b5f"><img src="https://github.com/user-attachments/assets/d6fefc27-85d4-4184-902e-6c48b75e5b5f" width="200" height="200" alt="ion"></a></td>
+    <td align="center"><a href="https://github.com/user-attachments/assets/b1dfdd2d-1fc1-42a8-b2c5-5db978832694"><img src="https://github.com/user-attachments/assets/b1dfdd2d-1fc1-42a8-b2c5-5db978832694" width="200" height="200" alt="galaxy_collide_2"></a></td>
   </tr>
   <tr>
-    <td align="center"><a href="https://github.com/user-attachments/assets/85a6c7db-f740-4ec3-9929-c197444ffd76"><img src="https://github.com/user-attachments/assets/85a6c7db-f740-4ec3-9929-c197444ffd76" width="300" height="300" alt="meter"></a></td>
-    <td align="center"><a href="https://github.com/user-attachments/assets/60ebaffa-0eda-42d0-99ae-e38ed5e21ff6"><img src="https://github.com/user-attachments/assets/60ebaffa-0eda-42d0-99ae-e38ed5e21ff6" width="300" height="300" alt="clock"></a></td>
-    <td align="center"><a href="https://github.com/user-attachments/assets/c14d2cea-826b-4cf5-817b-93eee8348058"><img src="https://github.com/user-attachments/assets/c14d2cea-826b-4cf5-817b-93eee8348058" width="300" height="300" alt="elaina"></a></td>
+    <td align="center"><a href="https://github.com/user-attachments/assets/85a6c7db-f740-4ec3-9929-c197444ffd76"><img src="https://github.com/user-attachments/assets/85a6c7db-f740-4ec3-9929-c197444ffd76" width="200" height="200" alt="meter"></a></td>
+    <td align="center"><a href="https://github.com/user-attachments/assets/60ebaffa-0eda-42d0-99ae-e38ed5e21ff6"><img src="https://github.com/user-attachments/assets/60ebaffa-0eda-42d0-99ae-e38ed5e21ff6" width="200" height="200" alt="clock"></a></td>
+    <td align="center"><a href="https://github.com/user-attachments/assets/c14d2cea-826b-4cf5-817b-93eee8348058"><img src="https://github.com/user-attachments/assets/c14d2cea-826b-4cf5-817b-93eee8348058" width="200" height="200" alt="elaina"></a></td>
   </tr>
 </table>
+
